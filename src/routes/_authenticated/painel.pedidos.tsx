@@ -14,13 +14,15 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
 import {
-  ORDER_STATUS,
+  ORDER_FLOW,
   STATUS_LABEL,
-  STATUS_STYLES,
+  STATUS_CLASS,
   formatKz,
   waLink,
   type OrderStatus,
 } from "@/lib/vendazap";
+
+const ALL_STATUS: OrderStatus[] = [...ORDER_FLOW, "cancelado"];
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/painel/pedidos")({
