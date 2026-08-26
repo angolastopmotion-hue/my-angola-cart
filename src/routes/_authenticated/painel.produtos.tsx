@@ -1,0 +1,334 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import { Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { useMyStore } from "@/lib/useMyStore";
+import { useAuth } from "@/lib/useAuth";
+import { formatKz } from "@/lib/vendazap";
+import { ProductImage } from "@/components/ProductImage";
+
+export const Route = createFileRoute("/_authenticated/painel/produtos")({
+  component: Produtos,
+});
+
+type Product = {
+  id: string;
+  store_id: string;
+  name: string;
+  description: string | null;
+  price_kz: number;
+  promo_price_kz: number | null;
+  stock: number;
+  image_url: string | null;
+  is_active: boolean;
+};
+
+const emptyForm = {
+  name: "",
+  description: "",
+  price_kz: "",
+  promo_price_kz: "",
+  stock: "0",
+  is_active: true,
+};
+
+function Produtos() {
+  const { data: store } = useMyStore();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<Product | null>(null);
+  const [form, setForm] = useState(emptyForm);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState<Product | null>(null);
+
+  const { data: produtos } = useQuery({
+    queryKey: ["produtos", store?.id],
+    enabled: !!store,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("store_id", store!.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as Product[];
+    },
+  });
+
+  function openNew() {
+    setEditing(null);
+    setForm(emptyForm);
+    setPhoto(null);
+    setDialogOpen(true);
+  }
+
+  function openEdit(p: Product) {
+    setEditing(p);
+    setForm({
+      name: p.name,
+      description: p.description ?? "",
+      price_kz: String(p.price_kz),
+      promo_price_kz: p.promo_price_kz ? String(p.promo_price_kz) : "",
+      stock: String(p.stock),
+      is_active: p.is_active,
+    });
+    setPhoto(null);
+    setDialogOpen(true);
+  }
+
+  async function uploadPhoto(): Promise<string | null> {
+    if (!photo || !user) return editing?.image_url ?? null;
+    const ext = photo.name.split(".").pop() ?? "jpg";
+    const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from("produtos").upload(path, photo);
+    if (error) throw error;
+    return path;
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!store) return;
+    setBusy(true);
+    try {
+      const imageUrl = await uploadPhoto();
+      const payload = {
+        store_id: store.id,
+        name: form.name.trim(),
+        description: form.description.trim() || null,
+        price_kz: Number(form.price_kz) || 0,
+        promo_price_kz: form.promo_price_kz ? Number(form.promo_price_kz) : null,
+        stock: Number(form.stock) || 0,
+        is_active: form.is_active,
+        image_url: imageUrl,
+      };
+      if (editing) {
+        const { error } = await supabase.from("products").update(payload).eq("id", editing.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("products").insert(payload);
+        if (error) throw error;
+      }
+      toast.success(editing ? "Produto actualizado." : "Produto criado.");
+      setDialogOpen(false);
+      qc.invalidateQueries({ queryKey: ["produtos", store.id] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Falha ao guardar");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!removing || !store) return;
+    const { error } = await supabase.from("products").delete().eq("id", removing.id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Produto removido.");
+      qc.invalidateQueries({ queryKey: ["produtos", store.id] });
+    }
+    setRemoving(null);
+  }
+
+  if (!store) {
+    return (
+      <div className="surface mx-auto max-w-lg p-8 text-center">
+        <p className="text-muted-foreground">Primeiro crie a sua loja.</p>
+        <Button asChild variant="hero" className="mt-4">
+          <Link to="/painel/loja">Configurar a loja</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-5">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Produtos</h1>
+          <p className="text-sm text-muted-foreground">{produtos?.length ?? 0} produtos na loja</p>
+        </div>
+        <Button variant="hero" onClick={openNew}>
+          <Plus /> Novo produto
+        </Button>
+      </div>
+
+      {produtos?.length ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {produtos.map((p) => (
+            <div key={p.id} className="surface overflow-hidden">
+              <ProductImage path={p.image_url} alt={p.name} className="h-36 w-full" />
+              <div className="p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-semibold">{p.name}</h3>
+                  {!p.is_active && (
+                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                      inactivo
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-sm font-semibold text-primary">
+                  {formatKz(p.promo_price_kz ?? p.price_kz)}
+                  {p.promo_price_kz ? (
+                    <span className="ml-2 text-xs font-normal text-muted-foreground line-through">
+                      {formatKz(p.price_kz)}
+                    </span>
+                  ) : null}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">Estoque: {p.stock}</p>
+                <div className="mt-3 flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => openEdit(p)}>
+                    <Pencil /> Editar
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setRemoving(p)}>
+                    <Trash2 className="text-destructive" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="surface p-10 text-center text-sm text-muted-foreground">
+          Ainda não há produtos. Adicione o primeiro.
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSave} className="grid gap-4">
+            <div className="grid gap-1.5">
+              <Label htmlFor="p-nome">Nome</Label>
+              <Input
+                id="p-nome"
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="p-desc">Descrição</Label>
+              <Textarea
+                id="p-desc"
+                rows={2}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="p-preco">Preço (Kz)</Label>
+                <Input
+                  id="p-preco"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  required
+                  value={form.price_kz}
+                  onChange={(e) => setForm({ ...form, price_kz: e.target.value })}
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="p-promo">Promoção (Kz)</Label>
+                <Input
+                  id="p-promo"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  placeholder="opcional"
+                  value={form.promo_price_kz}
+                  onChange={(e) => setForm({ ...form, promo_price_kz: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="p-stock">Estoque</Label>
+              <Input
+                id="p-stock"
+                type="number"
+                min={0}
+                required
+                value={form.stock}
+                onChange={(e) => setForm({ ...form, stock: e.target.value })}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label>Foto</Label>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => fileRef.current?.click()}
+              >
+                <Upload /> {photo ? photo.name : "Escolher foto"}
+              </Button>
+            </div>
+            <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
+              <Label htmlFor="p-ativo" className="cursor-pointer">
+                Activo na loja
+              </Label>
+              <Switch
+                id="p-ativo"
+                checked={form.is_active}
+                onCheckedChange={(v) => setForm({ ...form, is_active: v })}
+              />
+            </div>
+            <Button type="submit" variant="hero" disabled={busy}>
+              {busy ? "A guardar…" : "Guardar"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover produto?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{removing?.name}” será removido da loja. Esta acção não pode ser anulada.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Remover</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
