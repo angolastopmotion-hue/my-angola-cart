@@ -9,13 +9,20 @@ export const Route = createFileRoute("/_authenticated/painel")({
   component: PainelLayout,
 });
 
-const nav = [
+type NavItem = {
+  to: "/painel" | "/painel/produtos" | "/painel/pedidos" | "/painel/clientes" | "/painel/loja";
+  label: string;
+  icon: typeof Package;
+  end?: boolean;
+};
+
+const nav: NavItem[] = [
   { to: "/painel", label: "Resumo", icon: LayoutDashboard, end: true },
   { to: "/painel/produtos", label: "Produtos", icon: Package },
   { to: "/painel/pedidos", label: "Pedidos", icon: ClipboardList },
   { to: "/painel/clientes", label: "Clientes", icon: Users },
   { to: "/painel/loja", label: "Minha Loja", icon: StoreIcon },
-] as const;
+];
 
 function PainelLayout() {
   const navigate = useNavigate();
@@ -57,7 +64,7 @@ function PainelLayout() {
             <Link
               key={item.to}
               to={item.to}
-              activeOptions={item.end ? { exact: true } : undefined}
+              activeOptions={{ exact: item.end === true }}
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors",
               )}

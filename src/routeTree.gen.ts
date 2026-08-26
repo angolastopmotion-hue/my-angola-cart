@@ -13,8 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
 import { Route as AuthenticatedPainelIndexRouteImport } from './routes/_authenticated/painel.index'
 import { Route as AuthenticatedPainelClientesRouteImport } from './routes/_authenticated/painel.clientes'
+import { Route as AuthenticatedPainelLojaRouteImport } from './routes/_authenticated/painel.loja'
 import { Route as AuthenticatedPainelPedidosRouteImport } from './routes/_authenticated/painel.pedidos'
 import { Route as AuthenticatedPainelProdutosRouteImport } from './routes/_authenticated/painel.produtos'
 
@@ -37,6 +39,11 @@ const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
   path: '/painel',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const LojaSlugRoute = LojaSlugRouteImport.update({
+  id: '/loja/$slug',
+  path: '/loja/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedPainelIndexRoute =
   AuthenticatedPainelIndexRouteImport.update({
     id: '/',
@@ -49,6 +56,11 @@ const AuthenticatedPainelClientesRoute =
     path: '/clientes',
     getParentRoute: () => AuthenticatedPainelRoute,
   } as any)
+const AuthenticatedPainelLojaRoute = AuthenticatedPainelLojaRouteImport.update({
+  id: '/loja',
+  path: '/loja',
+  getParentRoute: () => AuthenticatedPainelRoute,
+} as any)
 const AuthenticatedPainelPedidosRoute =
   AuthenticatedPainelPedidosRouteImport.update({
     id: '/pedidos',
@@ -66,7 +78,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/painel': typeof AuthenticatedPainelRouteWithChildren
+  '/loja/$slug': typeof LojaSlugRoute
   '/painel/clientes': typeof AuthenticatedPainelClientesRoute
+  '/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
   '/painel/produtos': typeof AuthenticatedPainelProdutosRoute
   '/painel/': typeof AuthenticatedPainelIndexRoute
@@ -74,7 +88,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/loja/$slug': typeof LojaSlugRoute
   '/painel/clientes': typeof AuthenticatedPainelClientesRoute
+  '/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
   '/painel/produtos': typeof AuthenticatedPainelProdutosRoute
   '/painel': typeof AuthenticatedPainelIndexRoute
@@ -85,7 +101,9 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRouteWithChildren
+  '/loja/$slug': typeof LojaSlugRoute
   '/_authenticated/painel/clientes': typeof AuthenticatedPainelClientesRoute
+  '/_authenticated/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/_authenticated/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
   '/_authenticated/painel/produtos': typeof AuthenticatedPainelProdutosRoute
   '/_authenticated/painel/': typeof AuthenticatedPainelIndexRoute
@@ -96,7 +114,9 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/painel'
+    | '/loja/$slug'
     | '/painel/clientes'
+    | '/painel/loja'
     | '/painel/pedidos'
     | '/painel/produtos'
     | '/painel/'
@@ -104,7 +124,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/loja/$slug'
     | '/painel/clientes'
+    | '/painel/loja'
     | '/painel/pedidos'
     | '/painel/produtos'
     | '/painel'
@@ -114,7 +136,9 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/painel'
+    | '/loja/$slug'
     | '/_authenticated/painel/clientes'
+    | '/_authenticated/painel/loja'
     | '/_authenticated/painel/pedidos'
     | '/_authenticated/painel/produtos'
     | '/_authenticated/painel/'
@@ -124,6 +148,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  LojaSlugRoute: typeof LojaSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -156,6 +181,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPainelRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/loja/$slug': {
+      id: '/loja/$slug'
+      path: '/loja/$slug'
+      fullPath: '/loja/$slug'
+      preLoaderRoute: typeof LojaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/painel/': {
       id: '/_authenticated/painel/'
       path: '/'
@@ -168,6 +200,13 @@ declare module '@tanstack/react-router' {
       path: '/clientes'
       fullPath: '/painel/clientes'
       preLoaderRoute: typeof AuthenticatedPainelClientesRouteImport
+      parentRoute: typeof AuthenticatedPainelRoute
+    }
+    '/_authenticated/painel/loja': {
+      id: '/_authenticated/painel/loja'
+      path: '/loja'
+      fullPath: '/painel/loja'
+      preLoaderRoute: typeof AuthenticatedPainelLojaRouteImport
       parentRoute: typeof AuthenticatedPainelRoute
     }
     '/_authenticated/painel/pedidos': {
@@ -189,6 +228,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedPainelRouteChildren {
   AuthenticatedPainelClientesRoute: typeof AuthenticatedPainelClientesRoute
+  AuthenticatedPainelLojaRoute: typeof AuthenticatedPainelLojaRoute
   AuthenticatedPainelPedidosRoute: typeof AuthenticatedPainelPedidosRoute
   AuthenticatedPainelProdutosRoute: typeof AuthenticatedPainelProdutosRoute
   AuthenticatedPainelIndexRoute: typeof AuthenticatedPainelIndexRoute
@@ -196,6 +236,7 @@ interface AuthenticatedPainelRouteChildren {
 
 const AuthenticatedPainelRouteChildren: AuthenticatedPainelRouteChildren = {
   AuthenticatedPainelClientesRoute: AuthenticatedPainelClientesRoute,
+  AuthenticatedPainelLojaRoute: AuthenticatedPainelLojaRoute,
   AuthenticatedPainelPedidosRoute: AuthenticatedPainelPedidosRoute,
   AuthenticatedPainelProdutosRoute: AuthenticatedPainelProdutosRoute,
   AuthenticatedPainelIndexRoute: AuthenticatedPainelIndexRoute,
@@ -219,6 +260,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  LojaSlugRoute: LojaSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -116,7 +116,9 @@ function LojaPublica() {
         return next;
       }
       if (qty > p.stock) return prev;
-      return { ...prev, [p.id]: { ...prev[p.id], quantity: qty } };
+      const line = prev[p.id];
+      if (!line) return prev;
+      return { ...prev, [p.id]: { ...line, quantity: qty } };
     });
   }
 
