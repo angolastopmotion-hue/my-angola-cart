@@ -103,7 +103,7 @@ function Pedidos() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Todos</SelectItem>
-            {ORDER_STATUS.map((s) => (
+            {ALL_STATUS.map((s) => (
               <SelectItem key={s} value={s}>
                 {STATUS_LABEL[s]}
               </SelectItem>
@@ -130,7 +130,7 @@ function Pedidos() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="font-bold">{formatKz(o.total_kz)}</span>
-                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", STATUS_STYLES[o.status])}>
+                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", STATUS_CLASS[o.status])}>
                     {STATUS_LABEL[o.status]}
                   </span>
                 </div>
@@ -167,7 +167,7 @@ function Pedidos() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {ORDER_STATUS.map((s) => (
+                        {ALL_STATUS.map((s) => (
                           <SelectItem key={s} value={s}>
                             {STATUS_LABEL[s]}
                           </SelectItem>
