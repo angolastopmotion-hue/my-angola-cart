@@ -277,7 +277,7 @@ function LojaPublica() {
                       </div>
                       <div className="flex items-center gap-1">
                         <Button
-                          size="icon-sm"
+                          size="icon"
                           variant="outline"
                           onClick={() => p && setQty(p, l.quantity - 1)}
                         >
@@ -285,7 +285,7 @@ function LojaPublica() {
                         </Button>
                         <span className="w-7 text-center text-sm font-semibold">{l.quantity}</span>
                         <Button
-                          size="icon-sm"
+                          size="icon"
                           variant="outline"
                           onClick={() => p && setQty(p, l.quantity + 1)}
                         >
@@ -293,7 +293,7 @@ function LojaPublica() {
                         </Button>
                       </div>
                       <Button
-                        size="icon-sm"
+                        size="icon"
                         variant="ghost"
                         onClick={() => p && setQty(p, 0)}
                       >
