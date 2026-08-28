@@ -63,16 +63,7 @@ function Landing() {
             Venda<span className="text-primary">Zap</span>
             <span className="ml-1 text-xs font-semibold text-muted-foreground">Angola</span>
           </span>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/auth">Entrar</Link>
-            </Button>
-            <Button asChild variant="hero" size="sm">
-              <Link to="/auth" search={{ modo: "criar" }}>
-                Criar loja
-              </Link>
-            </Button>
-          </div>
+          <HeaderActions />
         </div>
       </header>
 
