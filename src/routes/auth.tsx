@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { useEffect, useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { MailCheck, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/lib/useAuth";
+import { forcaSenha, traduzErroAuth } from "@/lib/authErrors";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: z.object({
@@ -21,6 +22,13 @@ export const Route = createFileRoute("/auth")({
         name: "description",
         content: "Aceda ao painel da sua loja VendaZap Angola ou crie uma conta nova.",
       },
+      { property: "og:title", content: "Entrar ou criar conta — VendaZap Angola" },
+      {
+        property: "og:description",
+        content: "Aceda ao painel da sua loja VendaZap Angola ou crie uma conta nova.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -33,32 +41,91 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmarEmail, setConfirmarEmail] = useState<string | null>(null);
+  const [recuperar, setRecuperar] = useState(false);
   const isSignup = modo === "criar";
+  const forca = forcaSenha(password);
 
   useEffect(() => {
     if (!authLoading && session) navigate({ to: "/painel", replace: true });
   }, [authLoading, session, navigate]);
 
+  useEffect(() => {
+    setConfirmarEmail(null);
+    setRecuperar(false);
+  }, [modo]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const mail = email.trim().toLowerCase();
+    if (!mail) {
+      toast.error("Escreva o seu email.");
+      return;
+    }
     setBusy(true);
     try {
+      if (recuperar) {
+        const { error } = await supabase.auth.resetPasswordForEmail(mail, {
+          redirectTo: `${window.location.origin}/redefinir-senha`,
+        });
+        if (error) throw error;
+        toast.success("Enviámos um link de recuperação para o seu email.");
+        setRecuperar(false);
+        return;
+      }
+
       if (isSignup) {
-        const { error } = await supabase.auth.signUp({
-          email,
+        if (!forca.ok) {
+          toast.error(
+            "Palavra-passe fraca: use pelo menos 8 caracteres com letras e números.",
+          );
+          return;
+        }
+        const { data, error } = await supabase.auth.signUp({
+          email: mail,
           password,
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("Conta criada! Confirme o seu email e depois entre.");
-        navigate({ to: "/auth", search: { modo: "entrar" }, replace: true });
+        if (data.user && data.user.identities && data.user.identities.length === 0) {
+          toast.error("Já existe uma conta com este email. Tente entrar.");
+          navigate({ to: "/auth", search: { modo: "entrar" }, replace: true });
+          return;
+        }
+        if (data.session) {
+          navigate({ to: "/painel", replace: true });
+          return;
+        }
+        setConfirmarEmail(mail);
+        toast.success("Conta criada! Confirme o email para continuar.");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({
+          email: mail,
+          password,
+        });
         if (error) throw error;
-        navigate({ to: "/painel" });
+        navigate({ to: "/painel", replace: true });
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível entrar");
+      toast.error(traduzErroAuth(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reenviarConfirmacao() {
+    if (!confirmarEmail) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: confirmarEmail,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw error;
+      toast.success("Email de confirmação reenviado.");
+    } catch (err) {
+      toast.error(traduzErroAuth(err));
     } finally {
       setBusy(false);
     }
@@ -66,16 +133,18 @@ function AuthPage() {
 
   async function handleGoogle() {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
-      toast.error("Não foi possível entrar com o Google.");
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      navigate({ to: "/painel", replace: true });
+    } catch (err) {
+      toast.error(traduzErroAuth(err) || "Não foi possível entrar com o Google.");
+    } finally {
       setBusy(false);
-      return;
     }
-    if (result.redirected) return;
-    navigate({ to: "/painel" });
   }
 
   return (
@@ -88,78 +157,163 @@ function AuthPage() {
       </div>
       <div className="grid flex-1 place-items-center px-4 pb-16">
         <div className="surface w-full max-w-md p-6 sm:p-8">
-          <h1 className="text-2xl font-bold">
-            {isSignup ? "Crie a sua loja" : "Bem-vindo de volta"}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {isSignup
-              ? "Em minutos fica com catálogo, pedidos e clientes organizados."
-              : "Entre para gerir a sua loja, pedidos e clientes."}
-          </p>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="mt-6 w-full"
-            onClick={handleGoogle}
-            disabled={busy}
-          >
-            <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
-              <path
-                fill="currentColor"
-                d="M21.35 11.1H12v2.9h5.35c-.5 2.4-2.55 3.8-5.35 3.8a6.2 6.2 0 1 1 0-12.4c1.55 0 2.95.55 4.05 1.45l2.2-2.2A9.2 9.2 0 1 0 12 21.2c5.3 0 8.9-3.75 8.9-9.05 0-.35-.05-.7-.05-1.05z"
-              />
-            </svg>
-            Continuar com Google
-          </Button>
-
-          <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" /> ou com email
-            <span className="h-px flex-1 bg-border" />
-          </div>
-
-          <form onSubmit={handleSubmit} className="grid gap-4">
-            <div className="grid gap-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="voce@exemplo.com"
-                autoComplete="email"
-              />
+          {confirmarEmail ? (
+            <div className="text-center">
+              <MailCheck className="mx-auto size-10 text-whatsapp" />
+              <h1 className="mt-4 text-2xl font-bold">Confirme o seu email</h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Enviámos um link para <span className="font-semibold">{confirmarEmail}</span>.
+                Abra-o para activar a conta e depois entre.
+              </p>
+              <div className="mt-6 grid gap-2">
+                <Button variant="outline" onClick={reenviarConfirmacao} disabled={busy}>
+                  Reenviar email
+                </Button>
+                <Button
+                  variant="hero"
+                  onClick={() => {
+                    setConfirmarEmail(null);
+                    navigate({ to: "/auth", search: { modo: "entrar" }, replace: true });
+                  }}
+                >
+                  Já confirmei — entrar
+                </Button>
+              </div>
             </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="password">Palavra-passe</Label>
-              <Input
-                id="password"
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mínimo 6 caracteres"
-                autoComplete={isSignup ? "new-password" : "current-password"}
-              />
-            </div>
-            <Button type="submit" variant="hero" size="lg" disabled={busy}>
-              {isSignup ? "Criar conta" : "Entrar"}
-            </Button>
-          </form>
+          ) : (
+            <>
+              <h1 className="text-2xl font-bold">
+                {recuperar
+                  ? "Recuperar palavra-passe"
+                  : isSignup
+                    ? "Crie a sua loja"
+                    : "Bem-vindo de volta"}
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {recuperar
+                  ? "Escreva o seu email e enviamos um link para definir uma nova palavra-passe."
+                  : isSignup
+                    ? "Em minutos fica com catálogo, pedidos e clientes organizados."
+                    : "Entre para gerir a sua loja, pedidos e clientes."}
+              </p>
 
-          <p className="mt-5 text-center text-sm text-muted-foreground">
-            {isSignup ? "Já tem conta?" : "Ainda não tem loja?"}{" "}
-            <Link
-              to="/auth"
-              search={{ modo: isSignup ? "entrar" : "criar" }}
-              className="font-semibold text-primary"
-            >
-              {isSignup ? "Entrar" : "Criar loja"}
-            </Link>
-          </p>
+              {!recuperar && (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    className="mt-6 w-full"
+                    onClick={handleGoogle}
+                    disabled={busy}
+                  >
+                    <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
+                      <path
+                        fill="currentColor"
+                        d="M21.35 11.1H12v2.9h5.35c-.5 2.4-2.55 3.8-5.35 3.8a6.2 6.2 0 1 1 0-12.4c1.55 0 2.95.55 4.05 1.45l2.2-2.2A9.2 9.2 0 1 0 12 21.2c5.3 0 8.9-3.75 8.9-9.05 0-.35-.05-.7-.05-1.05z"
+                      />
+                    </svg>
+                    Continuar com Google
+                  </Button>
+
+                  <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+                    <span className="h-px flex-1 bg-border" /> ou com email
+                    <span className="h-px flex-1 bg-border" />
+                  </div>
+                </>
+              )}
+
+              <form onSubmit={handleSubmit} className="grid gap-4">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="voce@exemplo.com"
+                    autoComplete="email"
+                  />
+                </div>
+
+                {!recuperar && (
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="password">Palavra-passe</Label>
+                    <Input
+                      id="password"
+                      type="password"
+                      required
+                      minLength={isSignup ? 8 : 6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={isSignup ? "Mínimo 8 caracteres" : "A sua palavra-passe"}
+                      autoComplete={isSignup ? "new-password" : "current-password"}
+                    />
+                    {isSignup && password && (
+                      <div className="grid gap-1">
+                        <div className="flex gap-1">
+                          {[0, 1, 2, 3, 4].map((i) => (
+                            <span
+                              key={i}
+                              className={`h-1 flex-1 rounded-full ${
+                                i < forca.score ? "bg-primary" : "bg-border"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Força: {forca.label} — evite palavras-passe comuns.
+                        </p>
+                      </div>
+                    )}
+                    {!isSignup && (
+                      <button
+                        type="button"
+                        onClick={() => setRecuperar(true)}
+                        className="justify-self-end text-xs font-semibold text-primary"
+                      >
+                        Esqueci a palavra-passe
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                <Button type="submit" variant="hero" size="lg" disabled={busy}>
+                  {busy
+                    ? "Aguarde..."
+                    : recuperar
+                      ? "Enviar link"
+                      : isSignup
+                        ? "Criar conta"
+                        : "Entrar"}
+                </Button>
+              </form>
+
+              {recuperar ? (
+                <p className="mt-5 text-center text-sm text-muted-foreground">
+                  <button
+                    type="button"
+                    className="font-semibold text-primary"
+                    onClick={() => setRecuperar(false)}
+                  >
+                    Voltar ao login
+                  </button>
+                </p>
+              ) : (
+                <p className="mt-5 text-center text-sm text-muted-foreground">
+                  {isSignup ? "Já tem conta?" : "Ainda não tem loja?"}{" "}
+                  <Link
+                    to="/auth"
+                    search={{ modo: isSignup ? "entrar" : "criar" }}
+                    className="font-semibold text-primary"
+                  >
+                    {isSignup ? "Entrar" : "Criar loja"}
+                  </Link>
+                </p>
+              )}
+            </>
+          )}
 
           <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
             <MessageCircle className="size-3.5 text-whatsapp" />
