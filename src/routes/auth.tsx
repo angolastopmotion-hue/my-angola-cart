@@ -34,6 +34,8 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+
 function AuthPage() {
   const { modo } = Route.useSearch();
   const navigate = useNavigate();
@@ -41,10 +43,13 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
   const [confirmarEmail, setConfirmarEmail] = useState<string | null>(null);
   const [recuperar, setRecuperar] = useState(false);
   const isSignup = modo === "criar";
   const forca = forcaSenha(password);
+  const bloqueado = busy || googleBusy;
 
   useEffect(() => {
     if (!authLoading && session) navigate({ to: "/painel", replace: true });
@@ -53,13 +58,29 @@ function AuthPage() {
   useEffect(() => {
     setConfirmarEmail(null);
     setRecuperar(false);
+    setErro(null);
   }, [modo]);
+
+  function falhar(msg: string) {
+    setErro(msg);
+    toast.error(msg);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (bloqueado) return;
     const mail = email.trim().toLowerCase();
+    setErro(null);
     if (!mail) {
-      toast.error("Escreva o seu email.");
+      falhar("Escreva o seu email.");
+      return;
+    }
+    if (!EMAIL_RE.test(mail)) {
+      falhar("Endereço de email inválido. Exemplo: nome@exemplo.com");
+      return;
+    }
+    if (!recuperar && password.length < 6) {
+      falhar("A palavra-passe deve ter pelo menos 6 caracteres.");
       return;
     }
     setBusy(true);
