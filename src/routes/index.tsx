@@ -9,6 +9,7 @@ import {
   Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/useAuth";
 import heroImage from "@/assets/hero-vendazap.jpg";
 
 export const Route = createFileRoute("/")({
@@ -53,6 +54,32 @@ const steps = [
     text: "Partilhe /loja/minhaloja no status, bio ou grupos e venda 24 horas.",
   },
 ];
+
+function HeaderActions() {
+  const { session, loading } = useAuth();
+  if (loading) return <div className="h-8 w-40" aria-hidden />;
+  if (session) {
+    return (
+      <Button asChild variant="hero" size="sm">
+        <Link to="/painel">Ir para o painel</Link>
+      </Button>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2">
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/auth" search={{ modo: "entrar" }}>
+          Entrar
+        </Link>
+      </Button>
+      <Button asChild variant="hero" size="sm">
+        <Link to="/auth" search={{ modo: "criar" }}>
+          Criar loja
+        </Link>
+      </Button>
+    </div>
+  );
+}
 
 function Landing() {
   return (
