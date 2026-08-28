@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { Package, ClipboardList, Users, Store as StoreIcon, ExternalLink, LogOut, LayoutDashboard } from "lucide-react";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
@@ -26,12 +27,15 @@ const nav: NavItem[] = [
 
 function PainelLayout() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: store } = useMyStore();
 
   async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     await supabase.auth.signOut();
     toast.success("Sessão terminada.");
-    navigate({ to: "/" });
+    navigate({ to: "/", replace: true });
   }
 
   return (

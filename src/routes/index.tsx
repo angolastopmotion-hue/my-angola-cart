@@ -9,6 +9,7 @@ import {
   Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/useAuth";
 import heroImage from "@/assets/hero-vendazap.jpg";
 
 export const Route = createFileRoute("/")({
@@ -54,6 +55,32 @@ const steps = [
   },
 ];
 
+function HeaderActions() {
+  const { session, loading } = useAuth();
+  if (loading) return <div className="h-8 w-40" aria-hidden />;
+  if (session) {
+    return (
+      <Button asChild variant="hero" size="sm">
+        <Link to="/painel">Ir para o painel</Link>
+      </Button>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2">
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/auth" search={{ modo: "entrar" }}>
+          Entrar
+        </Link>
+      </Button>
+      <Button asChild variant="hero" size="sm">
+        <Link to="/auth" search={{ modo: "criar" }}>
+          Criar loja
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
 function Landing() {
   return (
     <div className="min-h-screen bg-background">
@@ -63,16 +90,7 @@ function Landing() {
             Venda<span className="text-primary">Zap</span>
             <span className="ml-1 text-xs font-semibold text-muted-foreground">Angola</span>
           </span>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/auth">Entrar</Link>
-            </Button>
-            <Button asChild variant="hero" size="sm">
-              <Link to="/auth" search={{ modo: "criar" }}>
-                Criar loja
-              </Link>
-            </Button>
-          </div>
+          <HeaderActions />
         </div>
       </header>
 
