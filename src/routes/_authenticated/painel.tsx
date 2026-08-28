@@ -29,9 +29,11 @@ function PainelLayout() {
   const { data: store } = useMyStore();
 
   async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     await supabase.auth.signOut();
     toast.success("Sessão terminada.");
-    navigate({ to: "/" });
+    navigate({ to: "/", replace: true });
   }
 
   return (
