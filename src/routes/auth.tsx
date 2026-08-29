@@ -144,14 +144,16 @@ function AuthPage() {
       if (error) throw error;
       toast.success("Email de confirmação reenviado.");
     } catch (err) {
-      toast.error(traduzErroAuth(err));
+      falhar(traduzErroAuth(err));
     } finally {
       setBusy(false);
     }
   }
 
   async function handleGoogle() {
-    setBusy(true);
+    if (bloqueado) return;
+    setGoogleBusy(true);
+    setErro(null);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: window.location.origin,
