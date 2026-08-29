@@ -126,14 +126,14 @@ function AuthPage() {
         navigate({ to: "/painel", replace: true });
       }
     } catch (err) {
-      toast.error(traduzErroAuth(err));
+      falhar(traduzErroAuth(err));
     } finally {
       setBusy(false);
     }
   }
 
   async function reenviarConfirmacao() {
-    if (!confirmarEmail) return;
+    if (!confirmarEmail || bloqueado) return;
     setBusy(true);
     try {
       const { error } = await supabase.auth.resend({
