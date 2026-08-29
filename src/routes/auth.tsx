@@ -162,9 +162,9 @@ function AuthPage() {
       if (result.redirected) return;
       navigate({ to: "/painel", replace: true });
     } catch (err) {
-      toast.error(traduzErroAuth(err) || "Não foi possível entrar com o Google.");
+      falhar(traduzErroAuth(err) || "Não foi possível entrar com o Google.");
     } finally {
-      setBusy(false);
+      setGoogleBusy(false);
     }
   }
 
