@@ -284,12 +284,25 @@ function Produtos() {
                     </span>
                   ) : null}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">Estoque: {p.stock}</p>
-                <div className="mt-3 flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => openEdit(p)}>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {p.stock > 0 ? `Estoque: ${p.stock}` : "Esgotado"}
+                </p>
+                <div className="mt-auto flex gap-1.5 pt-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => openEdit(p)}
+                    aria-label={`Editar ${p.name}`}
+                  >
                     <Pencil /> Editar
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setRemoving(p)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setRemoving(p)}
+                    aria-label={`Remover ${p.name}`}
+                  >
                     <Trash2 className="text-destructive" />
                   </Button>
                 </div>
@@ -299,9 +312,36 @@ function Produtos() {
         </div>
       ) : (
         <div className="surface p-10 text-center text-sm text-muted-foreground">
-          Ainda não há produtos. Adicione o primeiro.
+          {produtos?.length
+            ? "Nenhum produto corresponde à procura."
+            : "Ainda não há produtos. Adicione o primeiro."}
         </div>
       )}
+
+      {totalPaginas > 1 && (
+        <nav className="flex items-center justify-center gap-3" aria-label="Paginação de produtos">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={paginaActual <= 1}
+            onClick={() => setPagina(paginaActual - 1)}
+          >
+            Anterior
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            Página {paginaActual} de {totalPaginas}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={paginaActual >= totalPaginas}
+            onClick={() => setPagina(paginaActual + 1)}
+          >
+            Seguinte
+          </Button>
+        </nav>
+      )}
+
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
