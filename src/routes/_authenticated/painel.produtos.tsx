@@ -404,22 +404,62 @@ function Produtos() {
                 onChange={(e) => setForm({ ...form, stock: e.target.value })}
               />
             </div>
-            <div className="grid gap-1.5">
-              <Label>Foto</Label>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => fileRef.current?.click()}
-              >
-                <Upload /> {photo ? photo.name : "Escolher foto"}
-              </Button>
+            <div className="grid gap-2">
+              <Label>Foto do produto</Label>
+              <div className="flex gap-1 rounded-lg bg-secondary p-1">
+                <button
+                  type="button"
+                  onClick={() => setImgMode("upload")}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
+                    imgMode === "upload" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+                  }`}
+                >
+                  <ImagePlus className="size-3.5" /> Carregar ficheiro
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImgMode("link")}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
+                    imgMode === "link" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+                  }`}
+                >
+                  <Link2 className="size-3.5" /> Link externo
+                </button>
+              </div>
+
+              {imgMode === "upload" ? (
+                <>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+                  />
+                  <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
+                    <Upload /> {photo ? photo.name : "Escolher foto"}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Input
+                    type="url"
+                    inputMode="url"
+                    placeholder="https://exemplo.com/foto.jpg"
+                    aria-label="Link da imagem"
+                    value={form.image_link}
+                    onChange={(e) => setForm({ ...form, image_link: e.target.value })}
+                  />
+                  {/^https?:\/\/\S+$/i.test(form.image_link.trim()) && (
+                    <img
+                      src={form.image_link.trim()}
+                      alt="Pré-visualização da imagem"
+                      loading="lazy"
+                      className="h-28 w-28 rounded-lg border border-border object-cover"
+                    />
+                  )}
+                </>
+              )}
             </div>
             <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
               <Label htmlFor="p-ativo" className="cursor-pointer">
