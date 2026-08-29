@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -163,7 +163,7 @@ function Produtos() {
     if (!store || busy) return;
     setBusy(true);
     try {
-      const imageUrl = await uploadPhoto();
+      const imageUrl = await resolveImage();
       const payload = {
         store_id: store.id,
         name: form.name.trim(),
