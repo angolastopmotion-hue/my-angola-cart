@@ -267,9 +267,9 @@ function Produtos() {
           {visiveis.map((p) => (
             <div key={p.id} className="surface flex flex-col overflow-hidden">
               <ProductImage path={p.image_url} alt={p.name} className="aspect-square w-full" />
-              <div className="p-4">
+              <div className="flex flex-1 flex-col p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-semibold">{p.name}</h3>
+                  <h3 className="line-clamp-2 text-sm font-semibold">{p.name}</h3>
                   {!p.is_active && (
                     <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
                       inactivo
