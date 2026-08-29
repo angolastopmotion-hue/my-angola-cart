@@ -471,7 +471,8 @@ function Produtos() {
                 onCheckedChange={(v) => setForm({ ...form, is_active: v })}
               />
             </div>
-            <Button type="submit" variant="hero" disabled={busy}>
+            <Button type="submit" variant="hero" disabled={busy} aria-busy={busy}>
+              {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
               {busy ? "A guardar…" : "Guardar"}
             </Button>
           </form>
