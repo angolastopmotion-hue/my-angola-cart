@@ -242,7 +242,7 @@ function AuthPage() {
                         d="M21.35 11.1H12v2.9h5.35c-.5 2.4-2.55 3.8-5.35 3.8a6.2 6.2 0 1 1 0-12.4c1.55 0 2.95.55 4.05 1.45l2.2-2.2A9.2 9.2 0 1 0 12 21.2c5.3 0 8.9-3.75 8.9-9.05 0-.35-.05-.7-.05-1.05z"
                       />
                     </svg>
-                    Continuar com Google
+                    {googleBusy ? "A ligar ao Google…" : "Continuar com Google"}
                   </Button>
 
                   <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
