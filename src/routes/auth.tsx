@@ -308,9 +308,30 @@ function AuthPage() {
                   </div>
                 )}
 
-                <Button type="submit" variant="hero" size="lg" disabled={busy}>
+                {erro && (
+                  <p
+                    role="alert"
+                    className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
+                  >
+                    <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                    {erro}
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  variant="hero"
+                  size="lg"
+                  disabled={bloqueado}
+                  aria-busy={busy}
+                >
+                  {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
                   {busy
-                    ? "Aguarde..."
+                    ? recuperar
+                      ? "A enviar link…"
+                      : isSignup
+                        ? "A criar conta…"
+                        : "A entrar…"
                     : recuperar
                       ? "Enviar link"
                       : isSignup
