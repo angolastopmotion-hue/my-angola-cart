@@ -92,15 +92,43 @@ function Produtos() {
     },
   });
 
+  const listaFiltrada = useMemo(() => {
+    let lista = produtos ?? [];
+    const termo = busca.trim().toLowerCase();
+    if (termo) {
+      lista = lista.filter(
+        (p) =>
+          p.name.toLowerCase().includes(termo) ||
+          (p.description ?? "").toLowerCase().includes(termo),
+      );
+    }
+    if (apenasActivos) lista = lista.filter((p) => p.is_active);
+    const ordenada = [...lista];
+    if (ordem === "nome") ordenada.sort((a, b) => a.name.localeCompare(b.name, "pt"));
+    if (ordem === "preco") ordenada.sort((a, b) => Number(a.price_kz) - Number(b.price_kz));
+    if (ordem === "estoque") ordenada.sort((a, b) => b.stock - a.stock);
+    return ordenada;
+  }, [produtos, busca, apenasActivos, ordem]);
+
+  const totalPaginas = Math.max(1, Math.ceil(listaFiltrada.length / PAGE_SIZE));
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const visiveis = listaFiltrada.slice((paginaActual - 1) * PAGE_SIZE, paginaActual * PAGE_SIZE);
+
+  useEffect(() => {
+    setPagina(1);
+  }, [busca, ordem, apenasActivos]);
+
   function openNew() {
     setEditing(null);
     setForm(emptyForm);
     setPhoto(null);
+    setImgMode("upload");
     setDialogOpen(true);
   }
 
   function openEdit(p: Product) {
     setEditing(p);
+    const externa = !!p.image_url && p.image_url.startsWith("http");
     setForm({
       name: p.name,
       description: p.description ?? "",
@@ -108,12 +136,20 @@ function Produtos() {
       promo_price_kz: p.promo_price_kz ? String(p.promo_price_kz) : "",
       stock: String(p.stock),
       is_active: p.is_active,
+      image_link: externa ? p.image_url! : "",
     });
+    setImgMode(externa ? "link" : "upload");
     setPhoto(null);
     setDialogOpen(true);
   }
 
-  async function uploadPhoto(): Promise<string | null> {
+  async function resolveImage(): Promise<string | null> {
+    if (imgMode === "link") {
+      const link = form.image_link.trim();
+      if (!link) return editing && !editing.image_url?.startsWith("http") ? editing.image_url : null;
+      if (!/^https?:\/\/\S+$/i.test(link)) throw new Error("Link de imagem inválido. Use um endereço que comece por https://");
+      return link;
+    }
     if (!photo || !user) return editing?.image_url ?? null;
     const ext = photo.name.split(".").pop() ?? "jpg";
     const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
@@ -124,7 +160,7 @@ function Produtos() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!store) return;
+    if (!store || busy) return;
     setBusy(true);
     try {
       const imageUrl = await uploadPhoto();
