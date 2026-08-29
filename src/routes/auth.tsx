@@ -232,8 +232,10 @@ function AuthPage() {
                     size="lg"
                     className="mt-6 w-full"
                     onClick={handleGoogle}
-                    disabled={busy}
+                    disabled={bloqueado}
+                    aria-busy={googleBusy}
                   >
+                    {googleBusy && <Loader2 className="size-4 animate-spin" aria-hidden />}
                     <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
                       <path
                         fill="currentColor"
