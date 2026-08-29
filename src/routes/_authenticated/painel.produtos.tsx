@@ -53,7 +53,11 @@ const emptyForm = {
   promo_price_kz: "",
   stock: "0",
   is_active: true,
+  image_link: "",
 };
+
+const PAGE_SIZE = 24;
+type Ordem = "recentes" | "nome" | "preco" | "estoque";
 
 function Produtos() {
   const { data: store } = useMyStore();
