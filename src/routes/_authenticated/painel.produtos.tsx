@@ -215,21 +215,58 @@ function Produtos() {
 
   return (
     <div className="grid gap-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Produtos</h1>
-          <p className="text-sm text-muted-foreground">{produtos?.length ?? 0} produtos na loja</p>
+          <h1 className="text-xl font-bold sm:text-2xl">Produtos</h1>
+          <p className="text-sm text-muted-foreground">
+            {listaFiltrada.length} de {produtos?.length ?? 0} produtos
+          </p>
         </div>
-        <Button variant="hero" onClick={openNew}>
+        <Button variant="hero" onClick={openNew} className="shrink-0">
           <Plus /> Novo produto
         </Button>
       </div>
 
-      {produtos?.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {produtos.map((p) => (
-            <div key={p.id} className="surface overflow-hidden">
-              <ProductImage path={p.image_url} alt={p.name} className="h-36 w-full" />
+      <div className="surface flex flex-wrap items-center gap-2 p-3">
+        <div className="relative min-w-[180px] flex-1">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            className="pl-9"
+            placeholder="Procurar produto…"
+            aria-label="Procurar produto"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
+        <select
+          aria-label="Ordenar produtos"
+          value={ordem}
+          onChange={(e) => setOrdem(e.target.value as Ordem)}
+          className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+        >
+          <option value="recentes">Mais recentes</option>
+          <option value="nome">Nome (A–Z)</option>
+          <option value="preco">Preço (menor)</option>
+          <option value="estoque">Estoque (maior)</option>
+        </select>
+        <label className="flex items-center gap-2 rounded-md border border-input px-3 py-1.5 text-sm">
+          <input
+            type="checkbox"
+            checked={apenasActivos}
+            onChange={(e) => setApenasActivos(e.target.checked)}
+          />
+          Só activos
+        </label>
+      </div>
+
+      {visiveis.length ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {visiveis.map((p) => (
+            <div key={p.id} className="surface flex flex-col overflow-hidden">
+              <ProductImage path={p.image_url} alt={p.name} className="aspect-square w-full" />
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold">{p.name}</h3>
