@@ -82,6 +82,26 @@ function LojaPublica() {
   const [cartOpen, setCartOpen] = useState(false);
   const [buyer, setBuyer] = useState({ name: "", phone: "", address: "", notes: "" });
   const [sending, setSending] = useState(false);
+  const [busca, setBusca] = useState("");
+  const [ordem, setOrdem] = useState<"recentes" | "preco-asc" | "preco-desc" | "nome">("recentes");
+  const [visiveis, setVisiveis] = useState(24);
+
+  const catalogo = useMemo(() => {
+    let lista = produtos ?? [];
+    const termo = busca.trim().toLowerCase();
+    if (termo) {
+      lista = lista.filter(
+        (p) =>
+          p.name.toLowerCase().includes(termo) ||
+          (p.description ?? "").toLowerCase().includes(termo),
+      );
+    }
+    const ordenada = [...lista];
+    if (ordem === "nome") ordenada.sort((a, b) => a.name.localeCompare(b.name, "pt"));
+    if (ordem === "preco-asc") ordenada.sort((a, b) => effectivePrice(a) - effectivePrice(b));
+    if (ordem === "preco-desc") ordenada.sort((a, b) => effectivePrice(b) - effectivePrice(a));
+    return ordenada;
+  }, [produtos, busca, ordem]);
 
   const lines = useMemo(() => Object.values(cart), [cart]);
   const total = cartTotal(lines);
