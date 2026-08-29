@@ -97,9 +97,7 @@ function AuthPage() {
 
       if (isSignup) {
         if (!forca.ok) {
-          toast.error(
-            "Palavra-passe fraca: use pelo menos 8 caracteres com letras e números.",
-          );
+          falhar("Palavra-passe fraca: use pelo menos 8 caracteres com letras e números.");
           return;
         }
         const { data, error } = await supabase.auth.signUp({
