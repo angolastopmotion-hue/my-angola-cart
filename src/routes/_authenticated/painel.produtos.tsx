@@ -71,6 +71,12 @@ function Produtos() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<Product | null>(null);
+  const [imgMode, setImgMode] = useState<"upload" | "link">("upload");
+  const [busca, setBusca] = useState("");
+  const [ordem, setOrdem] = useState<Ordem>("recentes");
+  const [apenasActivos, setApenasActivos] = useState(false);
+  const [pagina, setPagina] = useState(1);
+
 
   const { data: produtos } = useQuery({
     queryKey: ["produtos", store?.id],
