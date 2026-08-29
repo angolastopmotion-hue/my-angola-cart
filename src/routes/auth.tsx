@@ -107,7 +107,7 @@ function AuthPage() {
         });
         if (error) throw error;
         if (data.user && data.user.identities && data.user.identities.length === 0) {
-          toast.error("Já existe uma conta com este email. Tente entrar.");
+          falhar("Já existe uma conta com este email. Tente entrar.");
           navigate({ to: "/auth", search: { modo: "entrar" }, replace: true });
           return;
         }
