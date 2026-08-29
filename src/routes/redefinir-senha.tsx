@@ -109,8 +109,9 @@ function ResetPage() {
                 autoComplete="new-password"
               />
             </div>
-            <Button type="submit" variant="hero" size="lg" disabled={busy}>
-              Guardar palavra-passe
+            <Button type="submit" variant="hero" size="lg" disabled={busy} aria-busy={busy}>
+              {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+              {busy ? "A guardar…" : "Guardar palavra-passe"}
             </Button>
           </form>
         )}
