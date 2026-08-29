@@ -187,8 +187,14 @@ function AuthPage() {
                 Abra-o para activar a conta e depois entre.
               </p>
               <div className="mt-6 grid gap-2">
-                <Button variant="outline" onClick={reenviarConfirmacao} disabled={busy}>
-                  Reenviar email
+                <Button
+                  variant="outline"
+                  onClick={reenviarConfirmacao}
+                  disabled={bloqueado}
+                  aria-busy={busy}
+                >
+                  {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                  {busy ? "A reenviar…" : "Reenviar email"}
                 </Button>
                 <Button
                   variant="hero"
