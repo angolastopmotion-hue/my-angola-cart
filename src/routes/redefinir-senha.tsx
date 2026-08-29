@@ -47,6 +47,7 @@ function ResetPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     if (password !== confirmar) {
       toast.error("As palavras-passe não coincidem.");
       return;
