@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
-import { Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ImagePlus, Link2, Loader2, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,7 +53,11 @@ const emptyForm = {
   promo_price_kz: "",
   stock: "0",
   is_active: true,
+  image_link: "",
 };
+
+const PAGE_SIZE = 24;
+type Ordem = "recentes" | "nome" | "preco" | "estoque";
 
 function Produtos() {
   const { data: store } = useMyStore();
@@ -67,6 +71,12 @@ function Produtos() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<Product | null>(null);
+  const [imgMode, setImgMode] = useState<"upload" | "link">("upload");
+  const [busca, setBusca] = useState("");
+  const [ordem, setOrdem] = useState<Ordem>("recentes");
+  const [apenasActivos, setApenasActivos] = useState(false);
+  const [pagina, setPagina] = useState(1);
+
 
   const { data: produtos } = useQuery({
     queryKey: ["produtos", store?.id],
@@ -82,15 +92,43 @@ function Produtos() {
     },
   });
 
+  const listaFiltrada = useMemo(() => {
+    let lista = produtos ?? [];
+    const termo = busca.trim().toLowerCase();
+    if (termo) {
+      lista = lista.filter(
+        (p) =>
+          p.name.toLowerCase().includes(termo) ||
+          (p.description ?? "").toLowerCase().includes(termo),
+      );
+    }
+    if (apenasActivos) lista = lista.filter((p) => p.is_active);
+    const ordenada = [...lista];
+    if (ordem === "nome") ordenada.sort((a, b) => a.name.localeCompare(b.name, "pt"));
+    if (ordem === "preco") ordenada.sort((a, b) => Number(a.price_kz) - Number(b.price_kz));
+    if (ordem === "estoque") ordenada.sort((a, b) => b.stock - a.stock);
+    return ordenada;
+  }, [produtos, busca, apenasActivos, ordem]);
+
+  const totalPaginas = Math.max(1, Math.ceil(listaFiltrada.length / PAGE_SIZE));
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const visiveis = listaFiltrada.slice((paginaActual - 1) * PAGE_SIZE, paginaActual * PAGE_SIZE);
+
+  useEffect(() => {
+    setPagina(1);
+  }, [busca, ordem, apenasActivos]);
+
   function openNew() {
     setEditing(null);
     setForm(emptyForm);
     setPhoto(null);
+    setImgMode("upload");
     setDialogOpen(true);
   }
 
   function openEdit(p: Product) {
     setEditing(p);
+    const externa = !!p.image_url && p.image_url.startsWith("http");
     setForm({
       name: p.name,
       description: p.description ?? "",
@@ -98,12 +136,20 @@ function Produtos() {
       promo_price_kz: p.promo_price_kz ? String(p.promo_price_kz) : "",
       stock: String(p.stock),
       is_active: p.is_active,
+      image_link: externa ? p.image_url! : "",
     });
+    setImgMode(externa ? "link" : "upload");
     setPhoto(null);
     setDialogOpen(true);
   }
 
-  async function uploadPhoto(): Promise<string | null> {
+  async function resolveImage(): Promise<string | null> {
+    if (imgMode === "link") {
+      const link = form.image_link.trim();
+      if (!link) return editing && !editing.image_url?.startsWith("http") ? editing.image_url : null;
+      if (!/^https?:\/\/\S+$/i.test(link)) throw new Error("Link de imagem inválido. Use um endereço que comece por https://");
+      return link;
+    }
     if (!photo || !user) return editing?.image_url ?? null;
     const ext = photo.name.split(".").pop() ?? "jpg";
     const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
@@ -114,10 +160,10 @@ function Produtos() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!store) return;
+    if (!store || busy) return;
     setBusy(true);
     try {
-      const imageUrl = await uploadPhoto();
+      const imageUrl = await resolveImage();
       const payload = {
         store_id: store.id,
         name: form.name.trim(),
@@ -169,24 +215,61 @@ function Produtos() {
 
   return (
     <div className="grid gap-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Produtos</h1>
-          <p className="text-sm text-muted-foreground">{produtos?.length ?? 0} produtos na loja</p>
+          <h1 className="text-xl font-bold sm:text-2xl">Produtos</h1>
+          <p className="text-sm text-muted-foreground">
+            {listaFiltrada.length} de {produtos?.length ?? 0} produtos
+          </p>
         </div>
-        <Button variant="hero" onClick={openNew}>
+        <Button variant="hero" onClick={openNew} className="shrink-0">
           <Plus /> Novo produto
         </Button>
       </div>
 
-      {produtos?.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {produtos.map((p) => (
-            <div key={p.id} className="surface overflow-hidden">
-              <ProductImage path={p.image_url} alt={p.name} className="h-36 w-full" />
-              <div className="p-4">
+      <div className="surface flex flex-wrap items-center gap-2 p-3">
+        <div className="relative min-w-[180px] flex-1">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            className="pl-9"
+            placeholder="Procurar produto…"
+            aria-label="Procurar produto"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
+        <select
+          aria-label="Ordenar produtos"
+          value={ordem}
+          onChange={(e) => setOrdem(e.target.value as Ordem)}
+          className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+        >
+          <option value="recentes">Mais recentes</option>
+          <option value="nome">Nome (A–Z)</option>
+          <option value="preco">Preço (menor)</option>
+          <option value="estoque">Estoque (maior)</option>
+        </select>
+        <label className="flex items-center gap-2 rounded-md border border-input px-3 py-1.5 text-sm">
+          <input
+            type="checkbox"
+            checked={apenasActivos}
+            onChange={(e) => setApenasActivos(e.target.checked)}
+          />
+          Só activos
+        </label>
+      </div>
+
+      {visiveis.length ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {visiveis.map((p) => (
+            <div key={p.id} className="surface flex flex-col overflow-hidden">
+              <ProductImage path={p.image_url} alt={p.name} className="aspect-square w-full" />
+              <div className="flex flex-1 flex-col p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-semibold">{p.name}</h3>
+                  <h3 className="line-clamp-2 text-sm font-semibold">{p.name}</h3>
                   {!p.is_active && (
                     <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
                       inactivo
@@ -201,12 +284,25 @@ function Produtos() {
                     </span>
                   ) : null}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">Estoque: {p.stock}</p>
-                <div className="mt-3 flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => openEdit(p)}>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {p.stock > 0 ? `Estoque: ${p.stock}` : "Esgotado"}
+                </p>
+                <div className="mt-auto flex gap-1.5 pt-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => openEdit(p)}
+                    aria-label={`Editar ${p.name}`}
+                  >
                     <Pencil /> Editar
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setRemoving(p)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setRemoving(p)}
+                    aria-label={`Remover ${p.name}`}
+                  >
                     <Trash2 className="text-destructive" />
                   </Button>
                 </div>
@@ -216,9 +312,36 @@ function Produtos() {
         </div>
       ) : (
         <div className="surface p-10 text-center text-sm text-muted-foreground">
-          Ainda não há produtos. Adicione o primeiro.
+          {produtos?.length
+            ? "Nenhum produto corresponde à procura."
+            : "Ainda não há produtos. Adicione o primeiro."}
         </div>
       )}
+
+      {totalPaginas > 1 && (
+        <nav className="flex items-center justify-center gap-3" aria-label="Paginação de produtos">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={paginaActual <= 1}
+            onClick={() => setPagina(paginaActual - 1)}
+          >
+            Anterior
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            Página {paginaActual} de {totalPaginas}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={paginaActual >= totalPaginas}
+            onClick={() => setPagina(paginaActual + 1)}
+          >
+            Seguinte
+          </Button>
+        </nav>
+      )}
+
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
@@ -281,22 +404,62 @@ function Produtos() {
                 onChange={(e) => setForm({ ...form, stock: e.target.value })}
               />
             </div>
-            <div className="grid gap-1.5">
-              <Label>Foto</Label>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => fileRef.current?.click()}
-              >
-                <Upload /> {photo ? photo.name : "Escolher foto"}
-              </Button>
+            <div className="grid gap-2">
+              <Label>Foto do produto</Label>
+              <div className="flex gap-1 rounded-lg bg-secondary p-1">
+                <button
+                  type="button"
+                  onClick={() => setImgMode("upload")}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
+                    imgMode === "upload" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+                  }`}
+                >
+                  <ImagePlus className="size-3.5" /> Carregar ficheiro
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImgMode("link")}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
+                    imgMode === "link" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+                  }`}
+                >
+                  <Link2 className="size-3.5" /> Link externo
+                </button>
+              </div>
+
+              {imgMode === "upload" ? (
+                <>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+                  />
+                  <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
+                    <Upload /> {photo ? photo.name : "Escolher foto"}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Input
+                    type="url"
+                    inputMode="url"
+                    placeholder="https://exemplo.com/foto.jpg"
+                    aria-label="Link da imagem"
+                    value={form.image_link}
+                    onChange={(e) => setForm({ ...form, image_link: e.target.value })}
+                  />
+                  {/^https?:\/\/\S+$/i.test(form.image_link.trim()) && (
+                    <img
+                      src={form.image_link.trim()}
+                      alt="Pré-visualização da imagem"
+                      loading="lazy"
+                      className="h-28 w-28 rounded-lg border border-border object-cover"
+                    />
+                  )}
+                </>
+              )}
             </div>
             <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
               <Label htmlFor="p-ativo" className="cursor-pointer">
@@ -308,7 +471,8 @@ function Produtos() {
                 onCheckedChange={(v) => setForm({ ...form, is_active: v })}
               />
             </div>
-            <Button type="submit" variant="hero" disabled={busy}>
+            <Button type="submit" variant="hero" disabled={busy} aria-busy={busy}>
+              {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
               {busy ? "A guardar…" : "Guardar"}
             </Button>
           </form>

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { useEffect, useState } from "react";
-import { MailCheck, MessageCircle } from "lucide-react";
+import { AlertCircle, Loader2, MailCheck, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,9 +97,7 @@ function AuthPage() {
 
       if (isSignup) {
         if (!forca.ok) {
-          toast.error(
-            "Palavra-passe fraca: use pelo menos 8 caracteres com letras e números.",
-          );
+          falhar("Palavra-passe fraca: use pelo menos 8 caracteres com letras e números.");
           return;
         }
         const { data, error } = await supabase.auth.signUp({
@@ -109,7 +107,7 @@ function AuthPage() {
         });
         if (error) throw error;
         if (data.user && data.user.identities && data.user.identities.length === 0) {
-          toast.error("Já existe uma conta com este email. Tente entrar.");
+          falhar("Já existe uma conta com este email. Tente entrar.");
           navigate({ to: "/auth", search: { modo: "entrar" }, replace: true });
           return;
         }
@@ -128,14 +126,14 @@ function AuthPage() {
         navigate({ to: "/painel", replace: true });
       }
     } catch (err) {
-      toast.error(traduzErroAuth(err));
+      falhar(traduzErroAuth(err));
     } finally {
       setBusy(false);
     }
   }
 
   async function reenviarConfirmacao() {
-    if (!confirmarEmail) return;
+    if (!confirmarEmail || bloqueado) return;
     setBusy(true);
     try {
       const { error } = await supabase.auth.resend({
@@ -146,14 +144,16 @@ function AuthPage() {
       if (error) throw error;
       toast.success("Email de confirmação reenviado.");
     } catch (err) {
-      toast.error(traduzErroAuth(err));
+      falhar(traduzErroAuth(err));
     } finally {
       setBusy(false);
     }
   }
 
   async function handleGoogle() {
-    setBusy(true);
+    if (bloqueado) return;
+    setGoogleBusy(true);
+    setErro(null);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: window.location.origin,
@@ -162,9 +162,9 @@ function AuthPage() {
       if (result.redirected) return;
       navigate({ to: "/painel", replace: true });
     } catch (err) {
-      toast.error(traduzErroAuth(err) || "Não foi possível entrar com o Google.");
+      falhar(traduzErroAuth(err) || "Não foi possível entrar com o Google.");
     } finally {
-      setBusy(false);
+      setGoogleBusy(false);
     }
   }
 
@@ -187,8 +187,14 @@ function AuthPage() {
                 Abra-o para activar a conta e depois entre.
               </p>
               <div className="mt-6 grid gap-2">
-                <Button variant="outline" onClick={reenviarConfirmacao} disabled={busy}>
-                  Reenviar email
+                <Button
+                  variant="outline"
+                  onClick={reenviarConfirmacao}
+                  disabled={bloqueado}
+                  aria-busy={busy}
+                >
+                  {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                  {busy ? "A reenviar…" : "Reenviar email"}
                 </Button>
                 <Button
                   variant="hero"
@@ -226,15 +232,17 @@ function AuthPage() {
                     size="lg"
                     className="mt-6 w-full"
                     onClick={handleGoogle}
-                    disabled={busy}
+                    disabled={bloqueado}
+                    aria-busy={googleBusy}
                   >
+                    {googleBusy && <Loader2 className="size-4 animate-spin" aria-hidden />}
                     <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
                       <path
                         fill="currentColor"
                         d="M21.35 11.1H12v2.9h5.35c-.5 2.4-2.55 3.8-5.35 3.8a6.2 6.2 0 1 1 0-12.4c1.55 0 2.95.55 4.05 1.45l2.2-2.2A9.2 9.2 0 1 0 12 21.2c5.3 0 8.9-3.75 8.9-9.05 0-.35-.05-.7-.05-1.05z"
                       />
                     </svg>
-                    Continuar com Google
+                    {googleBusy ? "A ligar ao Google…" : "Continuar com Google"}
                   </Button>
 
                   <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
@@ -300,9 +308,30 @@ function AuthPage() {
                   </div>
                 )}
 
-                <Button type="submit" variant="hero" size="lg" disabled={busy}>
+                {erro && (
+                  <p
+                    role="alert"
+                    className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
+                  >
+                    <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                    {erro}
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  variant="hero"
+                  size="lg"
+                  disabled={bloqueado}
+                  aria-busy={busy}
+                >
+                  {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
                   {busy
-                    ? "Aguarde..."
+                    ? recuperar
+                      ? "A enviar link…"
+                      : isSignup
+                        ? "A criar conta…"
+                        : "A entrar…"
                     : recuperar
                       ? "Enviar link"
                       : isSignup
