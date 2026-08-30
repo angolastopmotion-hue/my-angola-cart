@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { Minus, Plus, Search, ShoppingBag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -212,24 +212,59 @@ function LojaPublica() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
-          <div>
-            <h1 className="font-display text-xl font-extrabold tracking-tight">{store.name}</h1>
+      <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:py-4">
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-lg font-extrabold tracking-tight sm:text-xl">
+              {store.name}
+            </h1>
             {store.description && (
-              <p className="mt-0.5 max-w-xl text-xs text-muted-foreground">{store.description}</p>
+              <p className="mt-0.5 line-clamp-1 max-w-xl text-xs text-muted-foreground">
+                {store.description}
+              </p>
             )}
           </div>
-          <Button variant="hero" onClick={() => setCartOpen(true)}>
-            <ShoppingBag /> Carrinho{itemCount > 0 ? ` (${itemCount})` : ""}
+          <Button variant="hero" className="shrink-0" onClick={() => setCartOpen(true)}>
+            <ShoppingBag /> <span className="hidden sm:inline">Carrinho</span>
+            {itemCount > 0 ? ` (${itemCount})` : ""}
           </Button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        {produtos?.length ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {produtos.map((p) => {
+      <main className="mx-auto max-w-6xl px-4 py-6 pb-28 sm:py-8 sm:pb-8">
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[180px] flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              className="pl-9"
+              placeholder="Procurar produto…"
+              aria-label="Procurar produto"
+              value={busca}
+              onChange={(e) => {
+                setBusca(e.target.value);
+                setVisiveis(24);
+              }}
+            />
+          </div>
+          <select
+            aria-label="Ordenar produtos"
+            value={ordem}
+            onChange={(e) => setOrdem(e.target.value as typeof ordem)}
+            className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+          >
+            <option value="recentes">Mais recentes</option>
+            <option value="nome">Nome (A–Z)</option>
+            <option value="preco-asc">Preço: menor primeiro</option>
+            <option value="preco-desc">Preço: maior primeiro</option>
+          </select>
+        </div>
+
+        {catalogo.length ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+            {catalogo.slice(0, visiveis).map((p) => {
               const price = effectivePrice(p);
               const onPromo = price < Number(p.price_kz);
               return (
@@ -267,10 +302,29 @@ function LojaPublica() {
           </div>
         ) : (
           <p className="py-16 text-center text-sm text-muted-foreground">
-            Esta loja ainda não tem produtos disponíveis.
+            {produtos?.length
+              ? "Nenhum produto corresponde à procura."
+              : "Esta loja ainda não tem produtos disponíveis."}
           </p>
         )}
+
+        {catalogo.length > visiveis && (
+          <div className="mt-6 flex justify-center">
+            <Button variant="outline" onClick={() => setVisiveis((v) => v + 24)}>
+              Ver mais produtos ({catalogo.length - visiveis})
+            </Button>
+          </div>
+        )}
       </main>
+
+      {itemCount > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 p-3 backdrop-blur sm:hidden">
+          <Button variant="hero" size="lg" className="w-full" onClick={() => setCartOpen(true)}>
+            <ShoppingBag /> Ver pedido ({itemCount}) · {formatKz(total)}
+          </Button>
+        </div>
+      )}
+
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
         Loja criada com{" "}
