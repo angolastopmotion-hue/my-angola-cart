@@ -302,10 +302,29 @@ function LojaPublica() {
           </div>
         ) : (
           <p className="py-16 text-center text-sm text-muted-foreground">
-            Esta loja ainda não tem produtos disponíveis.
+            {produtos?.length
+              ? "Nenhum produto corresponde à procura."
+              : "Esta loja ainda não tem produtos disponíveis."}
           </p>
         )}
+
+        {catalogo.length > visiveis && (
+          <div className="mt-6 flex justify-center">
+            <Button variant="outline" onClick={() => setVisiveis((v) => v + 24)}>
+              Ver mais produtos ({catalogo.length - visiveis})
+            </Button>
+          </div>
+        )}
       </main>
+
+      {itemCount > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 p-3 backdrop-blur sm:hidden">
+          <Button variant="hero" size="lg" className="w-full" onClick={() => setCartOpen(true)}>
+            <ShoppingBag /> Ver pedido ({itemCount}) · {formatKz(total)}
+          </Button>
+        </div>
+      )}
+
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
         Loja criada com{" "}
