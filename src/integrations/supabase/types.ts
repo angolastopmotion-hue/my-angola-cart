@@ -146,43 +146,55 @@ export type Database = {
       }
       products: {
         Row: {
+          category: string | null
           created_at: string
           description: string | null
+          external_link: string | null
           id: string
           image_url: string | null
           is_active: boolean
           name: string
           price_kz: number
           promo_price_kz: number | null
+          sort_order: number
           stock: number
           store_id: string
           updated_at: string
+          youtube_url: string | null
         }
         Insert: {
+          category?: string | null
           created_at?: string
           description?: string | null
+          external_link?: string | null
           id?: string
           image_url?: string | null
           is_active?: boolean
           name: string
           price_kz?: number
           promo_price_kz?: number | null
+          sort_order?: number
           stock?: number
           store_id: string
           updated_at?: string
+          youtube_url?: string | null
         }
         Update: {
+          category?: string | null
           created_at?: string
           description?: string | null
+          external_link?: string | null
           id?: string
           image_url?: string | null
           is_active?: boolean
           name?: string
           price_kz?: number
           promo_price_kz?: number | null
+          sort_order?: number
           stock?: number
           store_id?: string
           updated_at?: string
+          youtube_url?: string | null
         }
         Relationships: [
           {
@@ -198,33 +210,51 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
+          draft_template: string | null
+          draft_theme: Json | null
           id: string
           is_active: boolean
+          logo_url: string | null
           name: string
           owner_id: string
+          slogan: string | null
           slug: string
+          template: string
+          theme: Json
           updated_at: string
           whatsapp: string
         }
         Insert: {
           created_at?: string
           description?: string | null
+          draft_template?: string | null
+          draft_theme?: Json | null
           id?: string
           is_active?: boolean
+          logo_url?: string | null
           name: string
           owner_id: string
+          slogan?: string | null
           slug: string
+          template?: string
+          theme?: Json
           updated_at?: string
           whatsapp: string
         }
         Update: {
           created_at?: string
           description?: string | null
+          draft_template?: string | null
+          draft_theme?: Json | null
           id?: string
           is_active?: boolean
+          logo_url?: string | null
           name?: string
           owner_id?: string
+          slogan?: string | null
           slug?: string
+          template?: string
+          theme?: Json
           updated_at?: string
           whatsapp?: string
         }
