@@ -108,7 +108,7 @@ export function mergeTheme(...patches: (ThemePatch | null | undefined)[]): Store
 }
 
 function stack(key: FontKey): string {
-  return FONTS.find((f) => f.key === key)?.stack ?? FONTS[0].stack;
+  return FONTS.find((f) => f.key === key)?.stack ?? '"Manrope", ui-sans-serif, system-ui, sans-serif';
 }
 
 /** Variáveis CSS aplicadas ao contentor da loja — usadas por todos os templates. */
