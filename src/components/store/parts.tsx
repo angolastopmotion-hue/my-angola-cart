@@ -1,0 +1,390 @@
+import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { MessageCircle, Plus, Search, ShoppingBag } from "lucide-react";
+import { ProductImage } from "@/components/ProductImage";
+import { effectivePrice, formatKz } from "@/lib/vendazap";
+import { cn } from "@/lib/utils";
+import type { StoreProduct, StorefrontCtx } from "./types";
+
+export function gridCols(perRow: number): string {
+  if (perRow <= 2) return "grid-cols-2";
+  if (perRow === 3) return "grid-cols-2 sm:grid-cols-3";
+  if (perRow === 4) return "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
+  return "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
+}
+
+export function discountPct(p: StoreProduct): number {
+  const base = Number(p.price_kz);
+  const price = effectivePrice(p);
+  if (!base || price >= base) return 0;
+  return Math.round(((base - price) / base) * 100);
+}
+
+export function youtubeId(url: string | null): string | null {
+  if (!url) return null;
+  const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+  return m?.[1] ?? null;
+}
+
+/** Botão principal da loja (usa a cor de botão do tema). */
+export function SfButton({
+  children,
+  className,
+  style,
+  ...rest
+}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      {...rest}
+      style={{ backgroundColor: "var(--sf-button)", ...style }}
+      className={cn(
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white transition-transform duration-150 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function Price({ p, ctx, className }: { p: StoreProduct; ctx: StorefrontCtx; className?: string }) {
+  const price = effectivePrice(p);
+  const old = Number(p.price_kz);
+  return (
+    <span className={cn("flex flex-wrap items-baseline gap-1.5", className)}>
+      <span className="font-bold" style={{ color: "var(--sf-price)" }}>
+        {formatKz(price)}
+      </span>
+      {ctx.theme.products.showOldPrice && price < old && (
+        <span className="text-xs line-through opacity-55">{formatKz(old)}</span>
+      )}
+    </span>
+  );
+}
+
+export function Badges({ p, ctx }: { p: StoreProduct; ctx: StorefrontCtx }) {
+  if (!ctx.theme.products.showBadges) return null;
+  const pct = discountPct(p);
+  return (
+    <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
+      {ctx.theme.products.showDiscount && pct > 0 && (
+        <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold text-white">-{pct}%</span>
+      )}
+      {p.stock <= 0 && (
+        <span className="rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-bold text-white">Esgotado</span>
+      )}
+    </div>
+  );
+}
+
+type CardVariant = "grid" | "minimal" | "dark" | "promo" | "compact" | "wide";
+
+export function ProductCard({
+  p,
+  ctx,
+  variant = "grid",
+  aspect = "aspect-square",
+}: {
+  p: StoreProduct;
+  ctx: StorefrontCtx;
+  variant?: CardVariant;
+  aspect?: string;
+}) {
+  const shell: Record<CardVariant, string> = {
+    grid: "rounded-xl border bg-white/85 shadow-sm hover:shadow-md",
+    minimal: "rounded-none border-0 bg-transparent",
+    dark: "rounded-2xl border border-white/10 bg-white/5 backdrop-blur hover:border-white/25",
+    promo: "rounded-xl border-2 bg-white/90 shadow-sm",
+    compact: "rounded-lg border bg-white/90",
+    wide: "rounded-2xl border bg-white/90 shadow-sm",
+  };
+  const border =
+    variant === "promo"
+      ? { borderColor: "var(--sf-secondary)" }
+      : variant === "dark"
+        ? undefined
+        : { borderColor: "color-mix(in oklab, var(--sf-text) 12%, transparent)" };
+
+  return (
+    <article
+      className={cn("group flex min-w-0 flex-col overflow-hidden transition-all", shell[variant])}
+      style={border}
+    >
+      <button
+        type="button"
+        onClick={() => ctx.openProduct(p)}
+        className={cn("relative block w-full overflow-hidden", variant === "minimal" ? "rounded-xl" : "")}
+        aria-label={`Ver ${p.name}`}
+      >
+        <ProductImage
+          path={p.image_url}
+          alt={p.name}
+          className={cn("w-full transition-transform duration-300 group-hover:scale-[1.04]", aspect)}
+        />
+        <Badges p={p} ctx={ctx} />
+      </button>
+      <div className={cn("flex flex-1 flex-col gap-1", variant === "compact" ? "p-2" : "p-3")}>
+        <h3
+          className="line-clamp-2 text-sm font-semibold leading-snug"
+          style={{ fontFamily: "var(--sf-heading)" }}
+        >
+          {p.name}
+        </h3>
+        {variant !== "compact" && p.description && (
+          <p className="line-clamp-2 text-xs opacity-65">{p.description}</p>
+        )}
+        <Price p={p} ctx={ctx} className="mt-1 text-sm" />
+        {ctx.theme.products.showStock && (
+          <p className="text-[11px] opacity-60">{p.stock > 0 ? `${p.stock} em estoque` : "Esgotado"}</p>
+        )}
+        <div className="mt-auto flex gap-1.5 pt-2">
+          <SfButton
+            className="min-h-9 flex-1 px-2 text-xs"
+            disabled={p.stock <= 0}
+            onClick={() => ctx.addToCart(p)}
+          >
+            <Plus className="size-4" aria-hidden /> Adicionar
+          </SfButton>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function SearchField({
+  ctx,
+  className,
+  placeholder = "Procurar produto…",
+}: {
+  ctx: StorefrontCtx;
+  className?: string;
+  placeholder?: string;
+}) {
+  return (
+    <div className={cn("relative min-w-0 flex-1", className)}>
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-50" aria-hidden />
+      <input
+        value={ctx.search}
+        onChange={(e) => ctx.setSearch(e.target.value)}
+        placeholder={placeholder}
+        aria-label="Procurar produto"
+        className="h-11 w-full rounded-lg border bg-white/90 pl-9 pr-3 text-sm text-neutral-900 outline-none focus:ring-2"
+        style={{
+          borderColor: "color-mix(in oklab, var(--sf-text) 16%, transparent)",
+        }}
+      />
+    </div>
+  );
+}
+
+export function SortSelect({ ctx, className }: { ctx: StorefrontCtx; className?: string }) {
+  return (
+    <select
+      aria-label="Ordenar produtos"
+      value={ctx.sort}
+      onChange={(e) => ctx.setSort(e.target.value as typeof ctx.sort)}
+      className={cn("h-11 shrink-0 rounded-lg border bg-white/90 px-2 text-sm text-neutral-900", className)}
+      style={{ borderColor: "color-mix(in oklab, var(--sf-text) 16%, transparent)" }}
+    >
+      <option value="recentes">Mais recentes</option>
+      <option value="nome">Nome (A–Z)</option>
+      <option value="preco-asc">Preço: menor</option>
+      <option value="preco-desc">Preço: maior</option>
+    </select>
+  );
+}
+
+export function CategoryChips({ ctx, className }: { ctx: StorefrontCtx; className?: string }) {
+  if (!ctx.theme.categories.show || ctx.categories.length === 0) return null;
+  const chip = (active: boolean) =>
+    cn(
+      "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
+      active ? "text-white" : "opacity-80 hover:opacity-100",
+    );
+  return (
+    <div
+      className={cn("-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}
+      role="tablist"
+      aria-label="Categorias"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={ctx.category === null}
+        onClick={() => ctx.setCategory(null)}
+        className={chip(ctx.category === null)}
+        style={{
+          backgroundColor: ctx.category === null ? "var(--sf-primary)" : "transparent",
+          borderColor: "color-mix(in oklab, var(--sf-text) 18%, transparent)",
+        }}
+      >
+        Tudo
+      </button>
+      {ctx.categories.map((c) => (
+        <button
+          key={c}
+          type="button"
+          role="tab"
+          aria-selected={ctx.category === c}
+          onClick={() => ctx.setCategory(c)}
+          className={chip(ctx.category === c)}
+          style={{
+            backgroundColor: ctx.category === c ? "var(--sf-primary)" : "transparent",
+            borderColor: "color-mix(in oklab, var(--sf-text) 18%, transparent)",
+          }}
+        >
+          {c}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Section({
+  title,
+  subtitle,
+  children,
+  className,
+  id,
+}: {
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
+  return (
+    <section id={id} className={cn("mt-8 sm:mt-10", className)}>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-lg font-extrabold sm:text-xl" style={{ fontFamily: "var(--sf-heading)" }}>
+            {title}
+          </h2>
+          {subtitle && <p className="text-xs opacity-65 sm:text-sm">{subtitle}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function LoadMore({ ctx }: { ctx: StorefrontCtx }) {
+  if (!ctx.hasMore) return null;
+  return (
+    <div className="mt-6 flex justify-center">
+      <button
+        type="button"
+        onClick={ctx.showMore}
+        className="min-h-11 rounded-lg border px-5 text-sm font-semibold"
+        style={{ borderColor: "color-mix(in oklab, var(--sf-text) 25%, transparent)" }}
+      >
+        Ver mais produtos
+      </button>
+    </div>
+  );
+}
+
+export function EmptyState({ ctx }: { ctx: StorefrontCtx }) {
+  return (
+    <div
+      className="rounded-2xl border border-dashed p-10 text-center text-sm opacity-70"
+      style={{ borderColor: "color-mix(in oklab, var(--sf-text) 22%, transparent)" }}
+    >
+      {ctx.products.length
+        ? "Nenhum produto corresponde à procura."
+        : "Esta loja ainda não tem produtos disponíveis."}
+    </div>
+  );
+}
+
+export function ProductGrid({
+  ctx,
+  items,
+  variant,
+  perRow,
+  aspect,
+}: {
+  ctx: StorefrontCtx;
+  items: StoreProduct[];
+  variant?: CardVariant;
+  perRow?: number;
+  aspect?: string;
+}) {
+  if (!items.length) return <EmptyState ctx={ctx} />;
+  return (
+    <div className={cn("grid gap-3 sm:gap-4", gridCols(perRow ?? ctx.theme.products.perRow))}>
+      {items.map((p) => (
+        <ProductCard key={p.id} p={p} ctx={ctx} variant={variant} aspect={aspect} />
+      ))}
+    </div>
+  );
+}
+
+export function WhatsAppFab({ ctx }: { ctx: StorefrontCtx }) {
+  if (!ctx.theme.whatsapp.floating) return null;
+  return (
+    <a
+      href={ctx.whatsappLink}
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Falar pelo WhatsApp"
+      className="fixed bottom-20 right-4 z-40 inline-flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg transition-transform hover:scale-105 sm:bottom-6"
+    >
+      <MessageCircle className="size-7" aria-hidden />
+    </a>
+  );
+}
+
+export function MobileCartBar({ ctx }: { ctx: StorefrontCtx }) {
+  if (ctx.itemCount <= 0) return null;
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 p-3 backdrop-blur sm:hidden">
+      <SfButton className="min-h-12 w-full" onClick={ctx.openCart}>
+        <ShoppingBag className="size-5" aria-hidden /> Ver pedido ({ctx.itemCount}) · {formatKz(ctx.total)}
+      </SfButton>
+    </div>
+  );
+}
+
+export function CartButton({ ctx, className }: { ctx: StorefrontCtx; className?: string }) {
+  return (
+    <SfButton onClick={ctx.openCart} className={cn("shrink-0", className)} aria-label="Abrir carrinho">
+      <ShoppingBag className="size-4" aria-hidden />
+      <span className="hidden sm:inline">Carrinho</span>
+      {ctx.itemCount > 0 ? <span>({ctx.itemCount})</span> : null}
+    </SfButton>
+  );
+}
+
+export function StoreLogo({ ctx, size = 40 }: { ctx: StorefrontCtx; size?: number }) {
+  const logo = ctx.theme.logoUrl || ctx.store.logo_url;
+  if (!logo) return null;
+  return (
+    <img
+      src={logo}
+      alt={`Logótipo de ${ctx.store.name}`}
+      width={size}
+      height={size}
+      className="shrink-0 rounded-lg object-contain"
+      style={{ height: size, width: size }}
+    />
+  );
+}
+
+export function StoreFooter({ ctx }: { ctx: StorefrontCtx }) {
+  return (
+    <footer
+      className="mt-12 border-t px-4 py-8 text-center text-xs opacity-70"
+      style={{ borderColor: "color-mix(in oklab, var(--sf-text) 14%, transparent)" }}
+    >
+      <p className="font-semibold">{ctx.store.name}</p>
+      {(ctx.theme.slogan || ctx.store.slogan) && <p className="mt-1">{ctx.theme.slogan || ctx.store.slogan}</p>}
+      <p className="mt-3">
+        Loja criada com{" "}
+        <Link to="/" className="font-semibold underline">
+          VendaZap Angola
+        </Link>
+      </p>
+    </footer>
+  );
+}
