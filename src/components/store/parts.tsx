@@ -87,8 +87,8 @@ export function ProductCard({
 }: {
   p: StoreProduct;
   ctx: StorefrontCtx;
-  variant?: CardVariant;
-  aspect?: string;
+  variant?: CardVariant | undefined;
+  aspect?: string | undefined;
 }) {
   const shell: Record<CardVariant, string> = {
     grid: "rounded-xl border bg-white/85 shadow-sm hover:shadow-md",
@@ -157,8 +157,8 @@ export function SearchField({
   placeholder = "Procurar produto…",
 }: {
   ctx: StorefrontCtx;
-  className?: string;
-  placeholder?: string;
+  className?: string | undefined;
+  placeholder?: string | undefined;
 }) {
   return (
     <div className={cn("relative min-w-0 flex-1", className)}>
@@ -250,8 +250,8 @@ export function Section({
   title: string;
   subtitle?: string;
   children: ReactNode;
-  className?: string;
-  id?: string;
+  className?: string | undefined;
+  id?: string | undefined;
 }) {
   return (
     <section id={id} className={cn("mt-8 sm:mt-10", className)}>
@@ -306,9 +306,9 @@ export function ProductGrid({
 }: {
   ctx: StorefrontCtx;
   items: StoreProduct[];
-  variant?: CardVariant;
-  perRow?: number;
-  aspect?: string;
+  variant?: CardVariant | undefined;
+  perRow?: number | undefined;
+  aspect?: string | undefined;
 }) {
   if (!items.length) return <EmptyState ctx={ctx} />;
   return (
