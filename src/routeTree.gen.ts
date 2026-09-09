@@ -20,6 +20,7 @@ import { Route as AuthenticatedPainelClientesRouteImport } from './routes/_authe
 import { Route as AuthenticatedPainelLojaRouteImport } from './routes/_authenticated/painel.loja'
 import { Route as AuthenticatedPainelPedidosRouteImport } from './routes/_authenticated/painel.pedidos'
 import { Route as AuthenticatedPainelProdutosRouteImport } from './routes/_authenticated/painel.produtos'
+import { Route as AuthenticatedPainelTemplatesRouteImport } from './routes/_authenticated/painel.templates'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -79,6 +80,12 @@ const AuthenticatedPainelProdutosRoute =
     path: '/produtos',
     getParentRoute: () => AuthenticatedPainelRoute,
   } as any)
+const AuthenticatedPainelTemplatesRoute =
+  AuthenticatedPainelTemplatesRouteImport.update({
+    id: '/templates',
+    path: '/templates',
+    getParentRoute: () => AuthenticatedPainelRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
   '/painel/produtos': typeof AuthenticatedPainelProdutosRoute
+  '/painel/templates': typeof AuthenticatedPainelTemplatesRoute
   '/painel/': typeof AuthenticatedPainelIndexRoute
 }
 export interface FileRoutesByTo {
@@ -101,6 +109,7 @@ export interface FileRoutesByTo {
   '/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
   '/painel/produtos': typeof AuthenticatedPainelProdutosRoute
+  '/painel/templates': typeof AuthenticatedPainelTemplatesRoute
   '/painel': typeof AuthenticatedPainelIndexRoute
 }
 export interface FileRoutesById {
@@ -115,6 +124,7 @@ export interface FileRoutesById {
   '/_authenticated/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/_authenticated/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
   '/_authenticated/painel/produtos': typeof AuthenticatedPainelProdutosRoute
+  '/_authenticated/painel/templates': typeof AuthenticatedPainelTemplatesRoute
   '/_authenticated/painel/': typeof AuthenticatedPainelIndexRoute
 }
 export interface FileRouteTypes {
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/painel/loja'
     | '/painel/pedidos'
     | '/painel/produtos'
+    | '/painel/templates'
     | '/painel/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/painel/loja'
     | '/painel/pedidos'
     | '/painel/produtos'
+    | '/painel/templates'
     | '/painel'
   id:
     | '__root__'
@@ -153,6 +165,7 @@ export interface FileRouteTypes {
     | '/_authenticated/painel/loja'
     | '/_authenticated/painel/pedidos'
     | '/_authenticated/painel/produtos'
+    | '/_authenticated/painel/templates'
     | '/_authenticated/painel/'
   fileRoutesById: FileRoutesById
 }
@@ -243,6 +256,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPainelProdutosRouteImport
       parentRoute: typeof AuthenticatedPainelRoute
     }
+    '/_authenticated/painel/templates': {
+      id: '/_authenticated/painel/templates'
+      path: '/templates'
+      fullPath: '/painel/templates'
+      preLoaderRoute: typeof AuthenticatedPainelTemplatesRouteImport
+      parentRoute: typeof AuthenticatedPainelRoute
+    }
   }
 }
 
@@ -251,6 +271,7 @@ interface AuthenticatedPainelRouteChildren {
   AuthenticatedPainelLojaRoute: typeof AuthenticatedPainelLojaRoute
   AuthenticatedPainelPedidosRoute: typeof AuthenticatedPainelPedidosRoute
   AuthenticatedPainelProdutosRoute: typeof AuthenticatedPainelProdutosRoute
+  AuthenticatedPainelTemplatesRoute: typeof AuthenticatedPainelTemplatesRoute
   AuthenticatedPainelIndexRoute: typeof AuthenticatedPainelIndexRoute
 }
 
@@ -259,6 +280,7 @@ const AuthenticatedPainelRouteChildren: AuthenticatedPainelRouteChildren = {
   AuthenticatedPainelLojaRoute: AuthenticatedPainelLojaRoute,
   AuthenticatedPainelPedidosRoute: AuthenticatedPainelPedidosRoute,
   AuthenticatedPainelProdutosRoute: AuthenticatedPainelProdutosRoute,
+  AuthenticatedPainelTemplatesRoute: AuthenticatedPainelTemplatesRoute,
   AuthenticatedPainelIndexRoute: AuthenticatedPainelIndexRoute,
 }
 
