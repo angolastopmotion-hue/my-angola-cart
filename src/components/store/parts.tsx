@@ -346,9 +346,17 @@ export function MobileCartBar({ ctx }: { ctx: StorefrontCtx }) {
   );
 }
 
-export function CartButton({ ctx, className }: { ctx: StorefrontCtx; className?: string }) {
+export function CartButton({
+  ctx,
+  className,
+  style,
+}: {
+  ctx: StorefrontCtx;
+  className?: string | undefined;
+  style?: React.CSSProperties | undefined;
+}) {
   return (
-    <SfButton onClick={ctx.openCart} className={cn("shrink-0", className)} aria-label="Abrir carrinho">
+    <SfButton onClick={ctx.openCart} className={cn("shrink-0", className)} style={style} aria-label="Abrir carrinho">
       <ShoppingBag className="size-4" aria-hidden />
       <span className="hidden sm:inline">Carrinho</span>
       {ctx.itemCount > 0 ? <span>({ctx.itemCount})</span> : null}
