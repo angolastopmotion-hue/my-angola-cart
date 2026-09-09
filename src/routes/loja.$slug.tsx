@@ -9,6 +9,19 @@ import type { StoreInfo, StoreProduct } from "@/components/store/types";
 
 export const Route = createFileRoute("/loja/$slug")({
   component: LojaPublica,
+  head: ({ params }) => {
+    const nome = params.slug.replace(/-/g, " ");
+    const titulo = `Loja ${nome} — encomende pelo WhatsApp`;
+    const desc = `Veja o catálogo, os preços em Kz e faça o seu pedido pelo WhatsApp na loja ${nome}.`;
+    return {
+      meta: [
+        { title: titulo },
+        { name: "description", content: desc },
+        { property: "og:title", content: titulo },
+        { property: "og:description", content: desc },
+      ],
+    };
+  },
 });
 
 type StoreRow = StoreInfo & { template: string | null; theme: unknown };
@@ -30,7 +43,7 @@ function LojaPublica() {
     },
   });
 
-  const { data: produtos, isLoading: loadingProdutos } = useQuery({
+  const { data: produtos } = useQuery({
     queryKey: ["loja-produtos", store?.id],
     enabled: !!store,
     queryFn: async () => {
@@ -84,7 +97,6 @@ function LojaPublica() {
       theme={theme}
       templateId={templateId}
       preview={false}
-      key={loadingProdutos ? "loading" : "ready"}
     />
   );
 }
