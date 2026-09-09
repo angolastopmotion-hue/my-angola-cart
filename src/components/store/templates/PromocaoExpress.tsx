@@ -20,7 +20,7 @@ export default function PromocaoExpress({ ctx }: { ctx: StorefrontCtx }) {
     <div className="pb-24 sm:pb-0">
       <div className="px-4 py-2 text-center text-xs font-bold text-white" style={{ backgroundColor: "var(--sf-primary)" }}>
         <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
-          <Flame className="size-3.5" aria-hidden /> Promoções活 activas hoje · pedidos pelo WhatsApp
+          <Flame className="size-3.5" aria-hidden /> Promoções activas hoje · pedidos pelo WhatsApp
         </span>
       </div>
 

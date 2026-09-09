@@ -10,6 +10,12 @@ export type Store = {
   whatsapp: string;
   description: string | null;
   is_active: boolean;
+  logo_url: string | null;
+  slogan: string | null;
+  template: string | null;
+  theme: unknown;
+  draft_template: string | null;
+  draft_theme: unknown;
 };
 
 export function useMyStore() {
@@ -20,7 +26,9 @@ export function useMyStore() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("stores")
-        .select("id, owner_id, name, slug, whatsapp, description, is_active")
+        .select(
+          "id, owner_id, name, slug, whatsapp, description, is_active, logo_url, slogan, template, theme, draft_template, draft_theme",
+        )
         .eq("owner_id", user!.id)
         .maybeSingle();
       if (error) throw error;
