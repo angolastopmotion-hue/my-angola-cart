@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useMyStore } from "@/lib/useMyStore";
 import {
   COLOR_PRESETS,
@@ -134,13 +135,14 @@ function Personalizar() {
   async function guardar(modo: "draft" | "publish") {
     if (!store || busy) return;
     setBusy(modo);
+    const themeJson = JSON.parse(JSON.stringify(theme)) as Json;
     const payload =
       modo === "draft"
-        ? { draft_theme: theme as unknown as Record<string, unknown>, draft_template: templateId }
+        ? { draft_theme: themeJson, draft_template: templateId }
         : {
-            theme: theme as unknown as Record<string, unknown>,
+            theme: themeJson,
             template: templateId,
-            draft_theme: theme as unknown as Record<string, unknown>,
+            draft_theme: themeJson,
             draft_template: templateId,
             logo_url: theme.logoUrl || null,
             slogan: theme.slogan || null,
