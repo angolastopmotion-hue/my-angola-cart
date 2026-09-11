@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
-import { Route as TestePreviewRouteImport } from './routes/teste-preview'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
 import { Route as AuthenticatedPainelIndexRouteImport } from './routes/_authenticated/painel.index'
@@ -41,11 +40,6 @@ const AuthRoute = AuthRouteImport.update({
 const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
   id: '/redefinir-senha',
   path: '/redefinir-senha',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TestePreviewRoute = TestePreviewRouteImport.update({
-  id: '/teste-preview',
-  path: '/teste-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
@@ -104,7 +98,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
-  '/teste-preview': typeof TestePreviewRoute
   '/painel': typeof AuthenticatedPainelRouteWithChildren
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/clientes': typeof AuthenticatedPainelClientesRoute
@@ -119,7 +112,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
-  '/teste-preview': typeof TestePreviewRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/clientes': typeof AuthenticatedPainelClientesRoute
   '/painel/loja': typeof AuthenticatedPainelLojaRoute
@@ -135,7 +127,6 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
-  '/teste-preview': typeof TestePreviewRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRouteWithChildren
   '/loja/$slug': typeof LojaSlugRoute
   '/_authenticated/painel/clientes': typeof AuthenticatedPainelClientesRoute
@@ -152,7 +143,6 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/redefinir-senha'
-    | '/teste-preview'
     | '/painel'
     | '/loja/$slug'
     | '/painel/clientes'
@@ -167,7 +157,6 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/redefinir-senha'
-    | '/teste-preview'
     | '/loja/$slug'
     | '/painel/clientes'
     | '/painel/loja'
@@ -182,7 +171,6 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/redefinir-senha'
-    | '/teste-preview'
     | '/_authenticated/painel'
     | '/loja/$slug'
     | '/_authenticated/painel/clientes'
@@ -199,7 +187,6 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
-  TestePreviewRoute: typeof TestePreviewRoute
   LojaSlugRoute: typeof LojaSlugRoute
 }
 
@@ -231,13 +218,6 @@ declare module '@tanstack/react-router' {
       path: '/redefinir-senha'
       fullPath: '/redefinir-senha'
       preLoaderRoute: typeof RedefinirSenhaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/teste-preview': {
-      id: '/teste-preview'
-      path: '/teste-preview'
-      fullPath: '/teste-preview'
-      preLoaderRoute: typeof TestePreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/painel': {
@@ -345,7 +325,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
-  TestePreviewRoute: TestePreviewRoute,
   LojaSlugRoute: LojaSlugRoute,
 }
 export const routeTree = rootRouteImport
