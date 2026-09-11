@@ -29,6 +29,7 @@ import { useMyStore } from "@/lib/useMyStore";
 import { useAuth } from "@/lib/useAuth";
 import { formatKz } from "@/lib/vendazap";
 import { ProductImage } from "@/components/ProductImage";
+import { youtubeId } from "@/components/store/parts";
 
 export const Route = createFileRoute("/_authenticated/painel/produtos")({
   component: Produtos,
@@ -44,6 +45,9 @@ type Product = {
   stock: number;
   image_url: string | null;
   is_active: boolean;
+  category: string | null;
+  external_link: string | null;
+  youtube_url: string | null;
 };
 
 const emptyForm = {
@@ -54,6 +58,9 @@ const emptyForm = {
   stock: "0",
   is_active: true,
   image_link: "",
+  category: "",
+  external_link: "",
+  youtube_url: "",
 };
 
 const PAGE_SIZE = 24;
@@ -110,6 +117,12 @@ function Produtos() {
     return ordenada;
   }, [produtos, busca, apenasActivos, ordem]);
 
+  const categorias = useMemo(() => {
+    const set = new Set<string>();
+    (produtos ?? []).forEach((p) => p.category && set.add(p.category.trim()));
+    return [...set].sort((a, b) => a.localeCompare(b, "pt"));
+  }, [produtos]);
+
   const totalPaginas = Math.max(1, Math.ceil(listaFiltrada.length / PAGE_SIZE));
   const paginaActual = Math.min(pagina, totalPaginas);
   const visiveis = listaFiltrada.slice((paginaActual - 1) * PAGE_SIZE, paginaActual * PAGE_SIZE);
@@ -137,6 +150,9 @@ function Produtos() {
       stock: String(p.stock),
       is_active: p.is_active,
       image_link: externa ? p.image_url! : "",
+      category: p.category ?? "",
+      external_link: p.external_link ?? "",
+      youtube_url: p.youtube_url ?? "",
     });
     setImgMode(externa ? "link" : "upload");
     setPhoto(null);
@@ -164,6 +180,12 @@ function Produtos() {
     setBusy(true);
     try {
       const imageUrl = await resolveImage();
+      const linkExterno = form.external_link.trim() || null;
+      if (linkExterno && !/^https?:\/\/\S+$/i.test(linkExterno))
+        throw new Error("Link do site inválido. Use um endereço que comece por https://");
+      const videoUrl = form.youtube_url.trim() || null;
+      if (videoUrl && !youtubeId(videoUrl))
+        throw new Error("Link do YouTube inválido. Copie o endereço do vídeo no YouTube.");
       const payload = {
         store_id: store.id,
         name: form.name.trim(),
@@ -173,6 +195,9 @@ function Produtos() {
         stock: Number(form.stock) || 0,
         is_active: form.is_active,
         image_url: imageUrl,
+        category: form.category.trim() || null,
+        external_link: linkExterno,
+        youtube_url: videoUrl,
       };
       if (editing) {
         const { error } = await supabase.from("products").update(payload).eq("id", editing.id);
@@ -404,6 +429,52 @@ function Produtos() {
                 onChange={(e) => setForm({ ...form, stock: e.target.value })}
               />
             </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="p-categoria">Categoria</Label>
+              <Input
+                id="p-categoria"
+                list="lista-categorias"
+                placeholder="Ex.: Bebidas, Roupa, Telemóveis"
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+              />
+              <datalist id="lista-categorias">
+                {categorias.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+              <p className="text-xs text-muted-foreground">
+                Ajuda os clientes a encontrar os produtos na loja.
+              </p>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="p-site">Link do site (opcional)</Label>
+              <Input
+                id="p-site"
+                type="url"
+                inputMode="url"
+                placeholder="https://exemplo.com/pagina-do-produto"
+                value={form.external_link}
+                onChange={(e) => setForm({ ...form, external_link: e.target.value })}
+              />
+              <p className="text-xs text-muted-foreground">
+                O cliente vê um botão para abrir esta página com mais informação.
+              </p>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="p-video">Vídeo do YouTube (opcional)</Label>
+              <Input
+                id="p-video"
+                type="url"
+                inputMode="url"
+                placeholder="https://www.youtube.com/watch?v=…"
+                value={form.youtube_url}
+                onChange={(e) => setForm({ ...form, youtube_url: e.target.value })}
+              />
+              <p className="text-xs text-muted-foreground">
+                O vídeo só carrega quando o cliente abre o produto, para a loja continuar rápida.
+              </p>
+            </div>
             <div className="grid gap-2">
               <Label>Foto do produto</Label>
               <div className="flex gap-1 rounded-lg bg-secondary p-1">
@@ -423,7 +494,7 @@ function Produtos() {
                     imgMode === "link" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
                   }`}
                 >
-                  <Link2 className="size-3.5" /> Link externo
+                  <Link2 className="size-3.5" /> Link da imagem
                 </button>
               </div>
 
