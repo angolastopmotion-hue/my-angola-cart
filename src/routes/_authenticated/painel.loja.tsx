@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Copy, ExternalLink } from "lucide-react";
+import { Copy, ExternalLink, LayoutTemplate, Palette } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,23 +84,23 @@ function MinhaLoja() {
   }
 
   return (
-    <div className="mx-auto grid max-w-2xl gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">Minha Loja</h1>
+    <div className="mx-auto grid w-full max-w-2xl gap-5">
+      <div className="min-w-0">
+        <h1 className="text-xl font-bold sm:text-2xl">Minha Loja</h1>
         <p className="text-sm text-muted-foreground">
           Estas informações aparecem na página pública da sua loja.
         </p>
       </div>
 
       {store && lojaUrl && (
-        <div className="surface flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="surface grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Link da loja
             </p>
-            <p className="truncate font-semibold text-primary">{lojaUrl}</p>
+            <p className="truncate text-sm font-semibold text-primary sm:text-base">{lojaUrl}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex">
             <Button
               variant="outline"
               size="sm"
@@ -120,7 +120,22 @@ function MinhaLoja() {
         </div>
       )}
 
-      <form onSubmit={handleSave} className="surface grid gap-4 p-6">
+      {store && (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Button asChild variant="outline" className="justify-start">
+            <Link to="/painel/templates">
+              <LayoutTemplate /> Escolher modelo da loja
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="justify-start">
+            <Link to="/painel/personalizar">
+              <Palette /> Personalizar cores e textos
+            </Link>
+          </Button>
+        </div>
+      )}
+
+      <form onSubmit={handleSave} className="surface grid gap-4 p-4 sm:p-6">
         <div className="grid gap-1.5">
           <Label htmlFor="l-nome">Nome da loja</Label>
           <Input
@@ -136,7 +151,7 @@ function MinhaLoja() {
         <div className="grid gap-1.5">
           <Label htmlFor="l-slug">Link da loja</Label>
           <div className="flex items-center gap-2">
-            <span className="shrink-0 text-sm text-muted-foreground">/loja/</span>
+            <span className="shrink-0 text-xs text-muted-foreground sm:text-sm">/loja/</span>
             <Input
               id="l-slug"
               required
@@ -178,7 +193,7 @@ function MinhaLoja() {
             onCheckedChange={(v) => setForm({ ...form, is_active: v })}
           />
         </div>
-        <Button type="submit" variant="hero" size="lg" disabled={busy}>
+        <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy} aria-busy={busy}>
           {busy ? "A guardar…" : store ? "Guardar alterações" : "Criar loja"}
         </Button>
       </form>
