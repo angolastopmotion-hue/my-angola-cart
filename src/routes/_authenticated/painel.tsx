@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { Package, ClipboardList, Users, Store as StoreIcon, ExternalLink, LogOut, LayoutDashboard } from "lucide-react";
+import { Package, ClipboardList, Users, Store as StoreIcon, ExternalLink, LogOut, LayoutDashboard, LayoutTemplate, Palette } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,14 @@ export const Route = createFileRoute("/_authenticated/painel")({
 });
 
 type NavItem = {
-  to: "/painel" | "/painel/produtos" | "/painel/pedidos" | "/painel/clientes" | "/painel/loja";
+  to:
+    | "/painel"
+    | "/painel/produtos"
+    | "/painel/pedidos"
+    | "/painel/clientes"
+    | "/painel/loja"
+    | "/painel/templates"
+    | "/painel/personalizar";
   label: string;
   icon: typeof Package;
   end?: boolean;
@@ -23,6 +30,8 @@ const nav: NavItem[] = [
   { to: "/painel/pedidos", label: "Pedidos", icon: ClipboardList },
   { to: "/painel/clientes", label: "Clientes", icon: Users },
   { to: "/painel/loja", label: "Minha Loja", icon: StoreIcon },
+  { to: "/painel/templates", label: "Templates", icon: LayoutTemplate },
+  { to: "/painel/personalizar", label: "Personalizar", icon: Palette },
 ];
 
 function PainelLayout() {
