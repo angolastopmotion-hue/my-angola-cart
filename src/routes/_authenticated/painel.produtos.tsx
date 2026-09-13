@@ -200,12 +200,21 @@ function Produtos() {
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!store || busy) return;
+    const nome = form.name.trim();
+    const descricao = form.description.trim();
+    if (nome.length < 2) return toast.error("O nome do produto é muito curto.");
+    if (nome.length > NOME_MAX) return toast.error(`O nome deve ter no máximo ${NOME_MAX} caracteres.`);
+    if (descricao.length > DESC_MAX)
+      return toast.error(`A descrição deve ter no máximo ${DESC_MAX} caracteres.`);
     setBusy(true);
     try {
       const imageUrl = await resolveImage();
       const linkExterno = form.external_link.trim() || null;
-      if (linkExterno && !/^https?:\/\/\S+$/i.test(linkExterno))
+      if (linkExterno && !linkValido(linkExterno))
         throw new Error("Link do site inválido. Use um endereço que comece por https://");
+      const linkPagamento = form.checkout_url.trim() || null;
+      if (linkPagamento && !linkValido(linkPagamento))
+        throw new Error("Link de pagamento inválido. Use um endereço que comece por https://");
       const videoUrl = form.youtube_url.trim() || null;
       if (videoUrl && !youtubeId(videoUrl))
         throw new Error("Link do YouTube inválido. Copie o endereço do vídeo no YouTube.");
