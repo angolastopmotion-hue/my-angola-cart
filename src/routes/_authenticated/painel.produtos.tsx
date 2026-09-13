@@ -47,6 +47,7 @@ type Product = {
   is_active: boolean;
   category: string | null;
   external_link: string | null;
+  checkout_url: string | null;
   youtube_url: string | null;
 };
 
@@ -60,8 +61,24 @@ const emptyForm = {
   image_link: "",
   category: "",
   external_link: "",
+  checkout_url: "",
   youtube_url: "",
 };
+
+const NOME_MAX = 70;
+const DESC_MAX = 600;
+const FORMATOS = ["image/jpeg", "image/png", "image/webp"];
+const TAMANHO_MAX = 5 * 1024 * 1024;
+
+/** Aceita qualquer plataforma de pagamento, mas só endereços http(s). */
+function linkValido(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 const PAGE_SIZE = 24;
 type Ordem = "recentes" | "nome" | "preco" | "estoque";
