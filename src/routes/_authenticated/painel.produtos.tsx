@@ -169,6 +169,7 @@ function Produtos() {
       image_link: externa ? p.image_url! : "",
       category: p.category ?? "",
       external_link: p.external_link ?? "",
+      checkout_url: p.checkout_url ?? "",
       youtube_url: p.youtube_url ?? "",
     });
     setImgMode(externa ? "link" : "upload");
