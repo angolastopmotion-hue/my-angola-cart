@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ExternalLink, Minus, Plus, Trash2 } from "lucide-react";
+import { CreditCard, ExternalLink, Minus, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,7 @@ import {
 } from "@/lib/vendazap";
 import { themeStyle, type StoreTheme } from "@/lib/storeTheme";
 import { getTemplate } from "./registry";
-import { Price, SfButton, youtubeId } from "./parts";
+import { isSafeUrl, Price, SfButton, youtubeId } from "./parts";
 import type { SortKey, StoreInfo, StoreProduct, StorefrontCtx } from "./types";
 
 const PAGE = 24;
@@ -239,7 +239,12 @@ export function Storefront({
               <DialogHeader>
                 <DialogTitle className="pr-6 text-left text-base">{detail.name}</DialogTitle>
               </DialogHeader>
-              <ProductImage path={detail.image_url} alt={detail.name} className="aspect-square w-full rounded-xl" />
+              <ProductImage
+                path={detail.image_url}
+                alt={detail.name}
+                width={900}
+                className="aspect-square w-full rounded-xl"
+              />
               {videoId && (
                 <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
                   <iframe
@@ -252,22 +257,33 @@ export function Storefront({
                   />
                 </div>
               )}
-              {detail.description && <p className="text-sm text-muted-foreground">{detail.description}</p>}
+              {detail.description && (
+                <div>
+                  <h3 className="mb-1 text-sm font-semibold">Descrição</h3>
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                    {detail.description}
+                  </p>
+                </div>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Price p={detail} ctx={ctx} className="text-lg" />
                 <span className="text-xs text-muted-foreground">
                   {detail.stock > 0 ? `${detail.stock} em estoque` : "Esgotado"}
                 </span>
               </div>
-              {detail.external_link && (
-                <a
-                  href={detail.external_link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline"
-                >
-                  <ExternalLink className="size-4" aria-hidden /> Saber mais sobre este produto
-                </a>
+              {isSafeUrl(detail.checkout_url) && (
+                <Button asChild variant="hero" className="min-h-12 w-full">
+                  <a href={detail.checkout_url!} target="_blank" rel="noopener noreferrer nofollow">
+                    <CreditCard className="size-4" aria-hidden /> Comprar agora
+                  </a>
+                </Button>
+              )}
+              {isSafeUrl(detail.external_link) && (
+                <Button asChild variant="outline" className="min-h-12 w-full">
+                  <a href={detail.external_link!} target="_blank" rel="noopener noreferrer nofollow">
+                    <ExternalLink className="size-4" aria-hidden /> Visitar o site do produto
+                  </a>
+                </Button>
               )}
               <div className="grid gap-2 sm:grid-cols-2">
                 <SfButton
