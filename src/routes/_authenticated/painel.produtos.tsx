@@ -202,10 +202,18 @@ function Produtos() {
     if (!store || busy) return;
     const nome = form.name.trim();
     const descricao = form.description.trim();
-    if (nome.length < 2) return toast.error("O nome do produto é muito curto.");
-    if (nome.length > NOME_MAX) return toast.error(`O nome deve ter no máximo ${NOME_MAX} caracteres.`);
-    if (descricao.length > DESC_MAX)
-      return toast.error(`A descrição deve ter no máximo ${DESC_MAX} caracteres.`);
+    if (nome.length < 2) {
+      toast.error("O nome do produto é muito curto.");
+      return;
+    }
+    if (nome.length > NOME_MAX) {
+      toast.error(`O nome deve ter no máximo ${NOME_MAX} caracteres.`);
+      return;
+    }
+    if (descricao.length > DESC_MAX) {
+      toast.error(`A descrição deve ter no máximo ${DESC_MAX} caracteres.`);
+      return;
+    }
     setBusy(true);
     try {
       const imageUrl = await resolveImage();
