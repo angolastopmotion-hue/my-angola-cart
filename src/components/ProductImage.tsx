@@ -3,31 +3,51 @@ import { ImageIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
-async function resolveUrl(path: string): Promise<string | null> {
+const DAY = 60 * 60 * 24;
+
+async function resolveUrl(path: string, width?: number): Promise<string | null> {
   if (path.startsWith("http")) return path;
-  const { data } = await supabase.storage.from("produtos").createSignedUrl(path, 60 * 60 * 24);
+  const { data } = await supabase.storage
+    .from("produtos")
+    .createSignedUrl(
+      path,
+      DAY,
+      width ? { transform: { width, height: width, resize: "cover", quality: 78 } } : undefined,
+    );
   return data?.signedUrl ?? null;
 }
 
+/**
+ * Imagem de produto com lazy loading e miniatura optimizada.
+ * `width` pede ao servidor uma miniatura (mais rápido em mobile).
+ */
 export function ProductImage({
   path,
   alt,
   className,
+  width,
+  priority = false,
 }: {
   path: string | null;
   alt: string;
   className?: string;
+  /** Largura da miniatura pedida ao servidor (px). Omitir para tamanho original. */
+  width?: number;
+  priority?: boolean;
 }) {
   const { data: url } = useQuery({
-    queryKey: ["produto-img", path],
-    queryFn: () => resolveUrl(path as string),
+    queryKey: ["produto-img", path, width ?? "full"],
+    queryFn: () => resolveUrl(path as string, width),
     enabled: !!path,
     staleTime: 1000 * 60 * 30,
   });
 
   if (!path || !url) {
     return (
-      <div className={cn("flex items-center justify-center bg-muted text-muted-foreground", className)}>
+      <div
+        className={cn("flex items-center justify-center bg-muted text-muted-foreground", className)}
+        aria-hidden
+      >
         <ImageIcon className="size-6" aria-hidden />
       </div>
     );
@@ -37,8 +57,9 @@ export function ProductImage({
     <img
       src={url}
       alt={alt}
-      loading="lazy"
+      loading={priority ? "eager" : "lazy"}
       decoding="async"
+      fetchPriority={priority ? "high" : "auto"}
       className={cn("bg-muted object-cover", className)}
       onError={(e) => {
         e.currentTarget.style.visibility = "hidden";
