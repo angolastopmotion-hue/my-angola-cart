@@ -228,8 +228,8 @@ function Produtos() {
         throw new Error("Link do YouTube inválido. Copie o endereço do vídeo no YouTube.");
       const payload = {
         store_id: store.id,
-        name: form.name.trim(),
-        description: form.description.trim() || null,
+        name: nome,
+        description: descricao || null,
         price_kz: Number(form.price_kz) || 0,
         promo_price_kz: form.promo_price_kz ? Number(form.promo_price_kz) : null,
         stock: Number(form.stock) || 0,
@@ -237,6 +237,7 @@ function Produtos() {
         image_url: imageUrl,
         category: form.category.trim() || null,
         external_link: linkExterno,
+        checkout_url: linkPagamento,
         youtube_url: videoUrl,
       };
       if (editing) {
