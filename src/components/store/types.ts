@@ -10,6 +10,7 @@ export type StoreProduct = {
   image_url: string | null;
   category: string | null;
   external_link: string | null;
+  checkout_url: string | null;
   youtube_url: string | null;
 };
 

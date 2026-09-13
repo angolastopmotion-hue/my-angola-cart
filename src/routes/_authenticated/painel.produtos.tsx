@@ -47,6 +47,7 @@ type Product = {
   is_active: boolean;
   category: string | null;
   external_link: string | null;
+  checkout_url: string | null;
   youtube_url: string | null;
 };
 
@@ -60,8 +61,24 @@ const emptyForm = {
   image_link: "",
   category: "",
   external_link: "",
+  checkout_url: "",
   youtube_url: "",
 };
+
+const NOME_MAX = 70;
+const DESC_MAX = 600;
+const FORMATOS = ["image/jpeg", "image/png", "image/webp"];
+const TAMANHO_MAX = 5 * 1024 * 1024;
+
+/** Aceita qualquer plataforma de pagamento, mas só endereços http(s). */
+function linkValido(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 const PAGE_SIZE = 24;
 type Ordem = "recentes" | "nome" | "preco" | "estoque";
@@ -152,6 +169,7 @@ function Produtos() {
       image_link: externa ? p.image_url! : "",
       category: p.category ?? "",
       external_link: p.external_link ?? "",
+      checkout_url: p.checkout_url ?? "",
       youtube_url: p.youtube_url ?? "",
     });
     setImgMode(externa ? "link" : "upload");
@@ -163,13 +181,18 @@ function Produtos() {
     if (imgMode === "link") {
       const link = form.image_link.trim();
       if (!link) return editing && !editing.image_url?.startsWith("http") ? editing.image_url : null;
-      if (!/^https?:\/\/\S+$/i.test(link)) throw new Error("Link de imagem inválido. Use um endereço que comece por https://");
+      if (!linkValido(link)) throw new Error("Link de imagem inválido. Use um endereço que comece por https://");
       return link;
     }
     if (!photo || !user) return editing?.image_url ?? null;
-    const ext = photo.name.split(".").pop() ?? "jpg";
+    if (!FORMATOS.includes(photo.type))
+      throw new Error("Formato não aceite. Use uma foto JPG, PNG ou WEBP.");
+    if (photo.size > TAMANHO_MAX) throw new Error("A foto é muito grande. O limite é 5 MB.");
+    const ext = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
     const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("produtos").upload(path, photo);
+    const { error } = await supabase.storage
+      .from("produtos")
+      .upload(path, photo, { contentType: photo.type, cacheControl: "31536000" });
     if (error) throw error;
     return path;
   }
@@ -177,19 +200,36 @@ function Produtos() {
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!store || busy) return;
+    const nome = form.name.trim();
+    const descricao = form.description.trim();
+    if (nome.length < 2) {
+      toast.error("O nome do produto é muito curto.");
+      return;
+    }
+    if (nome.length > NOME_MAX) {
+      toast.error(`O nome deve ter no máximo ${NOME_MAX} caracteres.`);
+      return;
+    }
+    if (descricao.length > DESC_MAX) {
+      toast.error(`A descrição deve ter no máximo ${DESC_MAX} caracteres.`);
+      return;
+    }
     setBusy(true);
     try {
       const imageUrl = await resolveImage();
       const linkExterno = form.external_link.trim() || null;
-      if (linkExterno && !/^https?:\/\/\S+$/i.test(linkExterno))
+      if (linkExterno && !linkValido(linkExterno))
         throw new Error("Link do site inválido. Use um endereço que comece por https://");
+      const linkPagamento = form.checkout_url.trim() || null;
+      if (linkPagamento && !linkValido(linkPagamento))
+        throw new Error("Link de pagamento inválido. Use um endereço que comece por https://");
       const videoUrl = form.youtube_url.trim() || null;
       if (videoUrl && !youtubeId(videoUrl))
         throw new Error("Link do YouTube inválido. Copie o endereço do vídeo no YouTube.");
       const payload = {
         store_id: store.id,
-        name: form.name.trim(),
-        description: form.description.trim() || null,
+        name: nome,
+        description: descricao || null,
         price_kz: Number(form.price_kz) || 0,
         promo_price_kz: form.promo_price_kz ? Number(form.promo_price_kz) : null,
         stock: Number(form.stock) || 0,
@@ -197,6 +237,7 @@ function Produtos() {
         image_url: imageUrl,
         category: form.category.trim() || null,
         external_link: linkExterno,
+        checkout_url: linkPagamento,
         youtube_url: videoUrl,
       };
       if (editing) {
@@ -291,7 +332,7 @@ function Produtos() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {visiveis.map((p) => (
             <div key={p.id} className="surface flex flex-col overflow-hidden">
-              <ProductImage path={p.image_url} alt={p.name} className="aspect-square w-full" />
+              <ProductImage path={p.image_url} alt={p.name} width={400} className="aspect-square w-full" />
               <div className="flex flex-1 flex-col p-3">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="line-clamp-2 text-sm font-semibold">{p.name}</h3>
@@ -379,18 +420,27 @@ function Produtos() {
               <Input
                 id="p-nome"
                 required
+                maxLength={NOME_MAX}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
+              <p className="text-right text-xs text-muted-foreground">
+                {form.name.length}/{NOME_MAX} caracteres
+              </p>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="p-desc">Descrição</Label>
               <Textarea
                 id="p-desc"
-                rows={2}
+                rows={4}
+                maxLength={DESC_MAX}
+                placeholder="Explique o produto: material, tamanho, cores, garantia…"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
+              <p className="text-right text-xs text-muted-foreground">
+                {form.description.length}/{DESC_MAX} caracteres
+              </p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5">
@@ -462,6 +512,20 @@ function Produtos() {
               </p>
             </div>
             <div className="grid gap-1.5">
+              <Label htmlFor="p-checkout">Link de pagamento (opcional)</Label>
+              <Input
+                id="p-checkout"
+                type="url"
+                inputMode="url"
+                placeholder="https://…"
+                value={form.checkout_url}
+                onChange={(e) => setForm({ ...form, checkout_url: e.target.value })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Qualquer plataforma de pagamento. O cliente vê o botão “Comprar agora”.
+              </p>
+            </div>
+            <div className="grid gap-1.5">
               <Label htmlFor="p-video">Vídeo do YouTube (opcional)</Label>
               <Input
                 id="p-video"
@@ -503,13 +567,29 @@ function Produtos() {
                   <input
                     ref={fileRef}
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     className="hidden"
-                    onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null;
+                      if (f && !FORMATOS.includes(f.type)) {
+                        toast.error("Formato não aceite. Use JPG, PNG ou WEBP.");
+                        setPhoto(null);
+                        return;
+                      }
+                      if (f && f.size > TAMANHO_MAX) {
+                        toast.error("A foto é muito grande. O limite é 5 MB.");
+                        setPhoto(null);
+                        return;
+                      }
+                      setPhoto(f);
+                    }}
                   />
                   <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
                     <Upload /> {photo ? photo.name : "Escolher foto"}
                   </Button>
+                  <p className="text-xs text-muted-foreground">
+                    JPG, PNG ou WEBP até 5 MB. Use fotos quadradas (1000×1000) para a loja ficar alinhada.
+                  </p>
                 </>
               ) : (
                 <>

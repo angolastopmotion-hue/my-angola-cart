@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { MessageCircle, Plus, Search, ShoppingBag } from "lucide-react";
+import { CreditCard, MessageCircle, Plus, Search, ShoppingBag } from "lucide-react";
 import { ProductImage } from "@/components/ProductImage";
 import { effectivePrice, formatKz } from "@/lib/vendazap";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,17 @@ export function discountPct(p: StoreProduct): number {
   const price = effectivePrice(p);
   if (!base || price >= base) return 0;
   return Math.round(((base - price) / base) * 100);
+}
+
+/** Aceita qualquer plataforma, mas só http(s) — evita links perigosos (javascript:, data:). */
+export function isSafeUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    const u = new URL(url.trim());
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 export function youtubeId(url: string | null): string | null {
@@ -114,18 +125,19 @@ export function ProductCard({
         type="button"
         onClick={() => ctx.openProduct(p)}
         className={cn("relative block w-full overflow-hidden", variant === "minimal" ? "rounded-xl" : "")}
-        aria-label={`Ver ${p.name}`}
+        aria-label={`Ver detalhes de ${p.name}`}
       >
         <ProductImage
           path={p.image_url}
           alt={p.name}
+          width={480}
           className={cn("w-full transition-transform duration-300 group-hover:scale-[1.04]", aspect)}
         />
         <Badges p={p} ctx={ctx} />
       </button>
       <div className={cn("flex flex-1 flex-col gap-1", variant === "compact" ? "p-2" : "p-3")}>
         <h3
-          className="line-clamp-2 text-sm font-semibold leading-snug"
+          className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug"
           style={{ fontFamily: "var(--sf-heading)" }}
         >
           {p.name}
@@ -137,14 +149,35 @@ export function ProductCard({
         {ctx.theme.products.showStock && (
           <p className="text-[11px] opacity-60">{p.stock > 0 ? `${p.stock} em estoque` : "Esgotado"}</p>
         )}
-        <div className="mt-auto flex gap-1.5 pt-2">
+        <div className="mt-auto grid gap-1.5 pt-2">
           <SfButton
-            className="min-h-9 flex-1 px-2 text-xs"
+            className="min-h-10 w-full px-2 text-xs"
             disabled={p.stock <= 0}
             onClick={() => ctx.addToCart(p)}
           >
             <Plus className="size-4" aria-hidden /> Adicionar
           </SfButton>
+          {isSafeUrl(p.checkout_url) && (
+            <a
+              href={p.checkout_url!}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-semibold"
+              style={{
+                borderColor: "color-mix(in oklab, var(--sf-text) 22%, transparent)",
+                color: "var(--sf-price)",
+              }}
+            >
+              <CreditCard className="size-4" aria-hidden /> Comprar agora
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => ctx.openProduct(p)}
+            className="min-h-9 w-full rounded-lg text-xs font-semibold underline opacity-70 hover:opacity-100"
+          >
+            Ver descrição completa
+          </button>
         </div>
       </div>
     </article>
