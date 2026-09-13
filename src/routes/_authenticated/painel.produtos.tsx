@@ -512,6 +512,20 @@ function Produtos() {
               </p>
             </div>
             <div className="grid gap-1.5">
+              <Label htmlFor="p-checkout">Link de pagamento (opcional)</Label>
+              <Input
+                id="p-checkout"
+                type="url"
+                inputMode="url"
+                placeholder="https://…"
+                value={form.checkout_url}
+                onChange={(e) => setForm({ ...form, checkout_url: e.target.value })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Qualquer plataforma de pagamento. O cliente vê o botão “Comprar agora”.
+              </p>
+            </div>
+            <div className="grid gap-1.5">
               <Label htmlFor="p-video">Vídeo do YouTube (opcional)</Label>
               <Input
                 id="p-video"
@@ -553,13 +567,29 @@ function Produtos() {
                   <input
                     ref={fileRef}
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     className="hidden"
-                    onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null;
+                      if (f && !FORMATOS.includes(f.type)) {
+                        toast.error("Formato não aceite. Use JPG, PNG ou WEBP.");
+                        setPhoto(null);
+                        return;
+                      }
+                      if (f && f.size > TAMANHO_MAX) {
+                        toast.error("A foto é muito grande. O limite é 5 MB.");
+                        setPhoto(null);
+                        return;
+                      }
+                      setPhoto(f);
+                    }}
                   />
                   <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
                     <Upload /> {photo ? photo.name : "Escolher foto"}
                   </Button>
+                  <p className="text-xs text-muted-foreground">
+                    JPG, PNG ou WEBP até 5 MB. Use fotos quadradas (1000×1000) para a loja ficar alinhada.
+                  </p>
                 </>
               ) : (
                 <>
