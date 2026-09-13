@@ -147,6 +147,7 @@ export type Database = {
       products: {
         Row: {
           category: string | null
+          checkout_url: string | null
           created_at: string
           description: string | null
           external_link: string | null
@@ -164,6 +165,7 @@ export type Database = {
         }
         Insert: {
           category?: string | null
+          checkout_url?: string | null
           created_at?: string
           description?: string | null
           external_link?: string | null
@@ -181,6 +183,7 @@ export type Database = {
         }
         Update: {
           category?: string | null
+          checkout_url?: string | null
           created_at?: string
           description?: string | null
           external_link?: string | null
