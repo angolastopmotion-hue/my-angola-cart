@@ -332,7 +332,7 @@ function Produtos() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {visiveis.map((p) => (
             <div key={p.id} className="surface flex flex-col overflow-hidden">
-              <ProductImage path={p.image_url} alt={p.name} className="aspect-square w-full" />
+              <ProductImage path={p.image_url} alt={p.name} width={400} className="aspect-square w-full" />
               <div className="flex flex-1 flex-col p-3">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="line-clamp-2 text-sm font-semibold">{p.name}</h3>

@@ -94,7 +94,7 @@ function Personalizar() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id, name, description, price_kz, promo_price_kz, stock, image_url, category, external_link, youtube_url")
+        .select("id, name, description, price_kz, promo_price_kz, stock, image_url, category, external_link, checkout_url, youtube_url")
         .eq("store_id", store!.id)
         .eq("is_active", true)
         .limit(40);
