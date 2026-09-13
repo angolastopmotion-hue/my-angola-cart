@@ -181,13 +181,18 @@ function Produtos() {
     if (imgMode === "link") {
       const link = form.image_link.trim();
       if (!link) return editing && !editing.image_url?.startsWith("http") ? editing.image_url : null;
-      if (!/^https?:\/\/\S+$/i.test(link)) throw new Error("Link de imagem inválido. Use um endereço que comece por https://");
+      if (!linkValido(link)) throw new Error("Link de imagem inválido. Use um endereço que comece por https://");
       return link;
     }
     if (!photo || !user) return editing?.image_url ?? null;
-    const ext = photo.name.split(".").pop() ?? "jpg";
+    if (!FORMATOS.includes(photo.type))
+      throw new Error("Formato não aceite. Use uma foto JPG, PNG ou WEBP.");
+    if (photo.size > TAMANHO_MAX) throw new Error("A foto é muito grande. O limite é 5 MB.");
+    const ext = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
     const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("produtos").upload(path, photo);
+    const { error } = await supabase.storage
+      .from("produtos")
+      .upload(path, photo, { contentType: photo.type, cacheControl: "31536000" });
     if (error) throw error;
     return path;
   }
