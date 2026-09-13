@@ -420,18 +420,27 @@ function Produtos() {
               <Input
                 id="p-nome"
                 required
+                maxLength={NOME_MAX}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
+              <p className="text-right text-xs text-muted-foreground">
+                {form.name.length}/{NOME_MAX} caracteres
+              </p>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="p-desc">Descrição</Label>
               <Textarea
                 id="p-desc"
-                rows={2}
+                rows={4}
+                maxLength={DESC_MAX}
+                placeholder="Explique o produto: material, tamanho, cores, garantia…"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
+              <p className="text-right text-xs text-muted-foreground">
+                {form.description.length}/{DESC_MAX} caracteres
+              </p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5">
