@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { MessageCircle, Plus, Search, ShoppingBag } from "lucide-react";
+import { CreditCard, MessageCircle, Plus, Search, ShoppingBag } from "lucide-react";
 import { ProductImage } from "@/components/ProductImage";
 import { effectivePrice, formatKz } from "@/lib/vendazap";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,17 @@ export function discountPct(p: StoreProduct): number {
   const price = effectivePrice(p);
   if (!base || price >= base) return 0;
   return Math.round(((base - price) / base) * 100);
+}
+
+/** Aceita qualquer plataforma, mas só http(s) — evita links perigosos (javascript:, data:). */
+export function isSafeUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    const u = new URL(url.trim());
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 export function youtubeId(url: string | null): string | null {
