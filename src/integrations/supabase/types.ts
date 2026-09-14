@@ -144,6 +144,147 @@ export type Database = {
           },
         ]
       }
+      payments: {
+        Row: {
+          amount_kz: number
+          created_at: string
+          id: string
+          method: string
+          paid_at: string | null
+          plan_code: string | null
+          reference: string | null
+          status: string
+          subscription_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_kz?: number
+          created_at?: string
+          id?: string
+          method?: string
+          paid_at?: string | null
+          plan_code?: string | null
+          reference?: string | null
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_kz?: number
+          created_at?: string
+          id?: string
+          method?: string
+          paid_at?: string | null
+          plan_code?: string | null
+          reference?: string | null
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_plan_code_fkey"
+            columns: ["plan_code"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "payments_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plans: {
+        Row: {
+          code: string
+          created_at: string
+          features: Json
+          id: string
+          is_active: boolean
+          max_orders: number | null
+          max_products: number | null
+          name: string
+          period: string
+          price_kz: number
+          sort_order: number
+          trial_days: number
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          features?: Json
+          id?: string
+          is_active?: boolean
+          max_orders?: number | null
+          max_products?: number | null
+          name: string
+          period?: string
+          price_kz?: number
+          sort_order?: number
+          trial_days?: number
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          features?: Json
+          id?: string
+          is_active?: boolean
+          max_orders?: number | null
+          max_products?: number | null
+          name?: string
+          period?: string
+          price_kz?: number
+          sort_order?: number
+          trial_days?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value?: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
+      platform_templates: {
+        Row: {
+          is_active: boolean
+          template_id: string
+          updated_at: string
+        }
+        Insert: {
+          is_active?: boolean
+          template_id: string
+          updated_at?: string
+        }
+        Update: {
+          is_active?: boolean
+          template_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category: string | null
@@ -209,17 +350,56 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          phone: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       stores: {
         Row: {
+          address: string | null
+          city: string | null
           created_at: string
           description: string | null
           draft_template: string | null
           draft_theme: Json | null
           id: string
           is_active: boolean
+          latitude: number | null
+          location_note: string | null
           logo_url: string | null
+          longitude: number | null
+          map_url: string | null
           name: string
+          opening_hours: Json
           owner_id: string
+          province: string | null
+          show_location: boolean
           slogan: string | null
           slug: string
           template: string
@@ -228,15 +408,24 @@ export type Database = {
           whatsapp: string
         }
         Insert: {
+          address?: string | null
+          city?: string | null
           created_at?: string
           description?: string | null
           draft_template?: string | null
           draft_theme?: Json | null
           id?: string
           is_active?: boolean
+          latitude?: number | null
+          location_note?: string | null
           logo_url?: string | null
+          longitude?: number | null
+          map_url?: string | null
           name: string
+          opening_hours?: Json
           owner_id: string
+          province?: string | null
+          show_location?: boolean
           slogan?: string | null
           slug: string
           template?: string
@@ -245,15 +434,24 @@ export type Database = {
           whatsapp: string
         }
         Update: {
+          address?: string | null
+          city?: string | null
           created_at?: string
           description?: string | null
           draft_template?: string | null
           draft_theme?: Json | null
           id?: string
           is_active?: boolean
+          latitude?: number | null
+          location_note?: string | null
           logo_url?: string | null
+          longitude?: number | null
+          map_url?: string | null
           name?: string
+          opening_hours?: Json
           owner_id?: string
+          province?: string | null
+          show_location?: boolean
           slogan?: string | null
           slug?: string
           template?: string
@@ -263,15 +461,84 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          created_at: string
+          current_period_end: string | null
+          id: string
+          plan_code: string
+          status: string
+          trial_ends_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_period_end?: string | null
+          id?: string
+          plan_code?: string
+          status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_period_end?: string | null
+          id?: string
+          plan_code?: string
+          status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_plan_code_fkey"
+            columns: ["plan_code"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "vendedor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -398,6 +665,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "vendedor"],
+    },
   },
 } as const
