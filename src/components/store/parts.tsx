@@ -1,10 +1,22 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { CreditCard, MessageCircle, Plus, Search, ShoppingBag } from "lucide-react";
+import { Clock, CreditCard, MapPin, MessageCircle, Navigation, Plus, Search, ShoppingBag } from "lucide-react";
 import { ProductImage } from "@/components/ProductImage";
 import { effectivePrice, formatKz } from "@/lib/vendazap";
+import {
+  DAY_NAMES,
+  directionsUrl,
+  fullAddress,
+  hasHours,
+  hasLocationInfo,
+  mapEmbedUrl,
+  normalizeHours,
+  openState,
+  type StoreLocation,
+} from "@/lib/storeLocation";
 import { cn } from "@/lib/utils";
 import type { StoreProduct, StorefrontCtx } from "./types";
+
 
 export function gridCols(perRow: number): string {
   if (perRow <= 2) return "grid-cols-2";
