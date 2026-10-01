@@ -16,6 +16,15 @@ export type Store = {
   theme: unknown;
   draft_template: string | null;
   draft_theme: unknown;
+  address: string | null;
+  city: string | null;
+  province: string | null;
+  map_url: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  opening_hours: unknown;
+  location_note: string | null;
+  show_location: boolean;
 };
 
 export function useMyStore() {
@@ -27,7 +36,7 @@ export function useMyStore() {
       const { data, error } = await supabase
         .from("stores")
         .select(
-          "id, owner_id, name, slug, whatsapp, description, is_active, logo_url, slogan, template, theme, draft_template, draft_theme",
+          "id, owner_id, name, slug, whatsapp, description, is_active, logo_url, slogan, template, theme, draft_template, draft_theme, address, city, province, map_url, latitude, longitude, opening_hours, location_note, show_location",
         )
         .eq("owner_id", user!.id)
         .maybeSingle();
@@ -36,3 +45,4 @@ export function useMyStore() {
     },
   });
 }
+

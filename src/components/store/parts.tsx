@@ -1,10 +1,22 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { CreditCard, MessageCircle, Plus, Search, ShoppingBag } from "lucide-react";
+import { Clock, CreditCard, MapPin, MessageCircle, Navigation, Plus, Search, ShoppingBag } from "lucide-react";
 import { ProductImage } from "@/components/ProductImage";
 import { effectivePrice, formatKz } from "@/lib/vendazap";
+import {
+  DAY_NAMES,
+  directionsUrl,
+  fullAddress,
+  hasHours,
+  hasLocationInfo,
+  mapEmbedUrl,
+  normalizeHours,
+  openState,
+  type StoreLocation,
+} from "@/lib/storeLocation";
 import { cn } from "@/lib/utils";
 import type { StoreProduct, StorefrontCtx } from "./types";
+
 
 export function gridCols(perRow: number): string {
   if (perRow <= 2) return "grid-cols-2";
@@ -401,31 +413,149 @@ export function StoreLogo({ ctx, size = 40 }: { ctx: StorefrontCtx; size?: numbe
   const logo = ctx.theme.logoUrl || ctx.store.logo_url;
   if (!logo) return null;
   return (
-    <img
-      src={logo}
+    <ProductImage
+      path={logo}
       alt={`Logótipo de ${ctx.store.name}`}
-      width={size}
-      height={size}
-      className="shrink-0 rounded-lg object-contain"
+      width={Math.max(96, size * 2)}
+      priority
+      className="shrink-0 rounded-lg !object-contain"
       style={{ height: size, width: size }}
     />
   );
 }
 
-export function StoreFooter({ ctx }: { ctx: StorefrontCtx }) {
+/** Horário de funcionamento, endereço e mapa — para lojas físicas em Angola. */
+export function StoreLocationSection({ ctx, id = "localizacao" }: { ctx: StorefrontCtx; id?: string }) {
+  const loc: StoreLocation = {
+    address: ctx.store.address ?? null,
+    city: ctx.store.city ?? null,
+    province: ctx.store.province ?? null,
+    map_url: ctx.store.map_url ?? null,
+    latitude: ctx.store.latitude ?? null,
+    longitude: ctx.store.longitude ?? null,
+    opening_hours: ctx.store.opening_hours ?? [],
+    location_note: ctx.store.location_note ?? null,
+    show_location: ctx.store.show_location !== false,
+  };
+  if (!hasLocationInfo(loc)) return null;
+
+  const hours = hasHours(loc.opening_hours) ? normalizeHours(loc.opening_hours) : null;
+  const estado = hours ? openState(hours) : null;
+  const mapa = mapEmbedUrl(loc);
+  const direccoes = directionsUrl(loc);
+  const endereco = fullAddress(loc);
+  const hoje = new Date();
+  const diaHoje = new Date(hoje.getTime() + (60 + hoje.getTimezoneOffset()) * 60_000).getDay();
+  const borda = "color-mix(in oklab, var(--sf-text) 14%, transparent)";
+
   return (
-    <footer
-      className="mt-12 border-t px-4 py-8 text-center text-xs opacity-70"
-      style={{ borderColor: "color-mix(in oklab, var(--sf-text) 14%, transparent)" }}
-    >
-      <p className="font-semibold">{ctx.store.name}</p>
-      {(ctx.theme.slogan || ctx.store.slogan) && <p className="mt-1">{ctx.theme.slogan || ctx.store.slogan}</p>}
-      <p className="mt-3">
-        Loja criada com{" "}
-        <Link to="/" className="font-semibold underline">
-          VendaZap Angola
-        </Link>
-      </p>
-    </footer>
+    <Section id={id} title="Visite a nossa loja" subtitle="Horário, localização e mapa">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 rounded-2xl border p-4 sm:p-5" style={{ borderColor: borda }}>
+          {(endereco || loc.location_note) && (
+            <div className="flex gap-3">
+              <MapPin className="mt-0.5 size-5 shrink-0" style={{ color: "var(--sf-primary)" }} aria-hidden />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">Endereço</p>
+                <p className="text-sm opacity-75">{endereco}</p>
+                {loc.location_note && <p className="mt-1 text-xs opacity-65">{loc.location_note}</p>}
+              </div>
+            </div>
+          )}
+
+          {hours && (
+            <div className="flex gap-3">
+              <Clock className="mt-0.5 size-5 shrink-0" style={{ color: "var(--sf-primary)" }} aria-hidden />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-semibold">Horário</p>
+                  {estado && (
+                    <span
+                      className="rounded-full px-2 py-0.5 text-[11px] font-bold text-white"
+                      style={{ backgroundColor: estado.open ? "#128c7e" : "#9ca3af" }}
+                    >
+                      {estado.open ? "Aberto agora" : "Fechado"} · {estado.label}
+                    </span>
+                  )}
+                </div>
+                <ul className="mt-2 grid gap-1">
+                  {hours.map((h) => (
+                    <li
+                      key={h.day}
+                      className={cn(
+                        "flex items-center justify-between gap-3 text-sm",
+                        h.day === diaHoje ? "font-bold" : "opacity-75",
+                      )}
+                    >
+                      <span>{DAY_NAMES[h.day]}</span>
+                      <span>{h.closed ? "Fechado" : `${h.open} – ${h.close}`}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            {direccoes && (
+              <a
+                href={direccoes}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-white"
+                style={{ backgroundColor: "var(--sf-button)" }}
+              >
+                <Navigation className="size-4" aria-hidden /> Ver rota no mapa
+              </a>
+            )}
+            <a
+              href={ctx.whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border text-sm font-semibold"
+              style={{ borderColor: borda }}
+            >
+              <MessageCircle className="size-4" aria-hidden /> Falar com a loja
+            </a>
+          </div>
+        </div>
+
+        {mapa && (
+          <div className="overflow-hidden rounded-2xl border" style={{ borderColor: borda }}>
+            <iframe
+              src={mapa}
+              title={`Mapa de ${ctx.store.name}`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-64 w-full border-0 sm:h-80 lg:h-full lg:min-h-[320px]"
+            />
+          </div>
+        )}
+      </div>
+    </Section>
   );
 }
+
+export function StoreFooter({ ctx }: { ctx: StorefrontCtx }) {
+  return (
+    <>
+      <div className="mx-auto max-w-6xl px-4">
+        <StoreLocationSection ctx={ctx} />
+      </div>
+      <footer
+        className="mt-12 border-t px-4 py-8 text-center text-xs opacity-70"
+        style={{ borderColor: "color-mix(in oklab, var(--sf-text) 14%, transparent)" }}
+      >
+        <p className="font-semibold">{ctx.store.name}</p>
+        {(ctx.theme.slogan || ctx.store.slogan) && <p className="mt-1">{ctx.theme.slogan || ctx.store.slogan}</p>}
+        <p className="mt-3">
+          Loja criada com{" "}
+          <Link to="/" className="font-semibold underline">
+            VendaZap Angola
+          </Link>
+        </p>
+      </footer>
+    </>
+  );
+}
+

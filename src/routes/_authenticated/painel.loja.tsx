@@ -1,26 +1,48 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { Copy, ExternalLink, LayoutTemplate, Palette } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Copy, ExternalLink, ImagePlus, LayoutTemplate, MapPin, Palette, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { ProductImage } from "@/components/ProductImage";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
 import { useAuth } from "@/lib/useAuth";
 import { slugify } from "@/lib/vendazap";
+import {
+  ANGOLA_PROVINCES,
+  DAY_NAMES,
+  defaultHours,
+  normalizeHours,
+  type DayHours,
+} from "@/lib/storeLocation";
 
 export const Route = createFileRoute("/_authenticated/painel/loja")({
   component: MinhaLoja,
 });
 
+const LOGO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"];
+const LOGO_MAX = 2 * 1024 * 1024;
+
+function linkValido(url: string) {
+  if (!url.trim()) return true;
+  try {
+    const u = new URL(url.trim());
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function MinhaLoja() {
   const { user } = useAuth();
   const { data: store, isLoading } = useMyStore();
   const qc = useQueryClient();
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
     name: "",
@@ -28,8 +50,19 @@ function MinhaLoja() {
     whatsapp: "",
     description: "",
     is_active: true,
+    logo_url: "",
+    address: "",
+    city: "",
+    province: "",
+    map_url: "",
+    latitude: "",
+    longitude: "",
+    location_note: "",
+    show_location: true,
   });
+  const [hours, setHours] = useState<DayHours[]>(defaultHours());
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (store) {
@@ -39,9 +72,47 @@ function MinhaLoja() {
         whatsapp: store.whatsapp,
         description: store.description ?? "",
         is_active: store.is_active,
+        logo_url: store.logo_url ?? "",
+        address: store.address ?? "",
+        city: store.city ?? "",
+        province: store.province ?? "",
+        map_url: store.map_url ?? "",
+        latitude: store.latitude != null ? String(store.latitude) : "",
+        longitude: store.longitude != null ? String(store.longitude) : "",
+        location_note: store.location_note ?? "",
+        show_location: store.show_location !== false,
       });
+      setHours(normalizeHours(store.opening_hours));
     }
   }, [store]);
+
+  async function handleLogo(file: File) {
+    if (!user) return;
+    if (!LOGO_TYPES.includes(file.type)) {
+      toast.error("Use uma imagem JPG, PNG, WEBP ou SVG.");
+      return;
+    }
+    if (file.size > LOGO_MAX) {
+      toast.error("A logo deve ter no máximo 2 MB.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "png";
+      const path = `${user.id}/logo-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("produtos")
+        .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+      if (error) throw error;
+      setForm((f) => ({ ...f, logo_url: path }));
+      toast.success("Logo carregada. Guarde para publicar.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Falha ao carregar a logo");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -51,6 +122,16 @@ function MinhaLoja() {
       toast.error("O link da loja precisa de letras ou números.");
       return;
     }
+    if (!linkValido(form.map_url)) {
+      toast.error("O link do mapa deve começar por http:// ou https://");
+      return;
+    }
+    const lat = form.latitude.trim() ? Number(form.latitude.replace(",", ".")) : null;
+    const lng = form.longitude.trim() ? Number(form.longitude.replace(",", ".")) : null;
+    if ((lat !== null && Number.isNaN(lat)) || (lng !== null && Number.isNaN(lng))) {
+      toast.error("Latitude e longitude devem ser números (ex.: -8.838333).");
+      return;
+    }
     setBusy(true);
     const payload = {
       name: form.name.trim(),
@@ -58,6 +139,16 @@ function MinhaLoja() {
       whatsapp: form.whatsapp.trim(),
       description: form.description.trim() || null,
       is_active: form.is_active,
+      logo_url: form.logo_url.trim() || null,
+      address: form.address.trim() || null,
+      city: form.city.trim() || null,
+      province: form.province.trim() || null,
+      map_url: form.map_url.trim() || null,
+      latitude: lat,
+      longitude: lng,
+      location_note: form.location_note.trim() || null,
+      show_location: form.show_location,
+      opening_hours: hours,
     };
     try {
       if (store) {
@@ -135,64 +226,276 @@ function MinhaLoja() {
         </div>
       )}
 
-      <form onSubmit={handleSave} className="surface grid gap-4 p-4 sm:p-6">
-        <div className="grid gap-1.5">
-          <Label htmlFor="l-nome">Nome da loja</Label>
-          <Input
-            id="l-nome"
-            required
-            placeholder="Ex.: Moda Kiala"
-            value={form.name}
-            onChange={(e) =>
-              setForm({ ...form, name: e.target.value, slug: store ? form.slug : slugify(e.target.value) })
-            }
-          />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="l-slug">Link da loja</Label>
-          <div className="flex items-center gap-2">
-            <span className="shrink-0 text-xs text-muted-foreground sm:text-sm">/loja/</span>
+      <form onSubmit={handleSave} className="grid gap-5">
+        <div className="surface grid gap-4 p-4 sm:p-6">
+          <div className="grid gap-1.5">
+            <Label htmlFor="l-nome">Nome da loja</Label>
             <Input
-              id="l-slug"
+              id="l-nome"
               required
-              value={form.slug}
-              onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })}
+              placeholder="Ex.: Moda Kiala"
+              value={form.name}
+              onChange={(e) =>
+                setForm({ ...form, name: e.target.value, slug: store ? form.slug : slugify(e.target.value) })
+              }
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label>Logo da loja</Label>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="size-20 overflow-hidden rounded-xl border border-border bg-muted">
+                {form.logo_url ? (
+                  <ProductImage
+                    path={form.logo_url}
+                    alt="Logo da loja"
+                    width={200}
+                    className="size-20 !object-contain"
+                  />
+                ) : (
+                  <div className="flex size-20 items-center justify-center text-muted-foreground">
+                    <ImagePlus className="size-6" aria-hidden />
+                  </div>
+                )}
+              </div>
+              <div className="grid gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void handleLogo(f);
+                  }}
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={uploading}
+                    aria-busy={uploading}
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    <ImagePlus /> {uploading ? "A carregar…" : "Carregar logo"}
+                  </Button>
+                  {form.logo_url && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setForm({ ...form, logo_url: "" })}
+                    >
+                      <Trash2 className="text-destructive" /> Remover
+                    </Button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  JPG, PNG, WEBP ou SVG até 2 MB. Ideal: imagem quadrada 512×512.
+                </p>
+              </div>
+            </div>
+            <Input
+              placeholder="Ou cole o link da sua logo: https://…/logo.png"
+              value={form.logo_url.startsWith("http") ? form.logo_url : ""}
+              onChange={(e) => setForm({ ...form, logo_url: e.target.value })}
+            />
+          </div>
+
+          <div className="grid gap-1.5">
+            <Label htmlFor="l-slug">Link da loja</Label>
+            <div className="flex items-center gap-2">
+              <span className="shrink-0 text-xs text-muted-foreground sm:text-sm">/loja/</span>
+              <Input
+                id="l-slug"
+                required
+                value={form.slug}
+                onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })}
+              />
+            </div>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="l-wa">WhatsApp da loja</Label>
+            <Input
+              id="l-wa"
+              required
+              placeholder="Ex.: 923 456 789"
+              value={form.whatsapp}
+              onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+            />
+            <p className="text-xs text-muted-foreground">Os pedidos dos clientes chegam a este número.</p>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="l-desc">Descrição</Label>
+            <Textarea
+              id="l-desc"
+              rows={3}
+              placeholder="O que vende? Faz entregas?"
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+            />
+          </div>
+          <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
+            <Label htmlFor="l-ativa" className="cursor-pointer">
+              Loja activa (visível ao público)
+            </Label>
+            <Switch
+              id="l-ativa"
+              checked={form.is_active}
+              onCheckedChange={(v) => setForm({ ...form, is_active: v })}
             />
           </div>
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="l-wa">WhatsApp da loja</Label>
-          <Input
-            id="l-wa"
-            required
-            placeholder="Ex.: 923 456 789"
-            value={form.whatsapp}
-            onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
-          />
-          <p className="text-xs text-muted-foreground">
-            Os pedidos dos clientes chegam a este número.
-          </p>
+
+        <div className="surface grid gap-4 p-4 sm:p-6">
+          <div className="flex items-start gap-2">
+            <MapPin className="mt-0.5 size-5 text-primary" aria-hidden />
+            <div className="min-w-0">
+              <h2 className="text-base font-bold">Loja física: localização e horário</h2>
+              <p className="text-sm text-muted-foreground">
+                Aparece na loja online com mapa e botão de rota, para o cliente visitar.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
+            <Label htmlFor="l-mostrar" className="cursor-pointer">
+              Mostrar localização e horário na loja
+            </Label>
+            <Switch
+              id="l-mostrar"
+              checked={form.show_location}
+              onCheckedChange={(v) => setForm({ ...form, show_location: v })}
+            />
+          </div>
+
+          <div className="grid gap-1.5">
+            <Label htmlFor="l-end">Endereço</Label>
+            <Input
+              id="l-end"
+              placeholder="Ex.: Rua Che Guevara, nº 12, Maianga"
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+            />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="l-cid">Município / cidade</Label>
+              <Input
+                id="l-cid"
+                placeholder="Ex.: Luanda"
+                value={form.city}
+                onChange={(e) => setForm({ ...form, city: e.target.value })}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="l-prov">Província</Label>
+              <select
+                id="l-prov"
+                value={form.province}
+                onChange={(e) => setForm({ ...form, province: e.target.value })}
+                className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="">Escolher província…</option>
+                {ANGOLA_PROVINCES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="l-lat">Latitude (opcional)</Label>
+              <Input
+                id="l-lat"
+                inputMode="decimal"
+                placeholder="-8.838333"
+                value={form.latitude}
+                onChange={(e) => setForm({ ...form, latitude: e.target.value })}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="l-lng">Longitude (opcional)</Label>
+              <Input
+                id="l-lng"
+                inputMode="decimal"
+                placeholder="13.234444"
+                value={form.longitude}
+                onChange={(e) => setForm({ ...form, longitude: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="l-mapa">Link do mapa (opcional)</Label>
+            <Input
+              id="l-mapa"
+              placeholder="https://maps.app.goo.gl/…"
+              value={form.map_url}
+              onChange={(e) => setForm({ ...form, map_url: e.target.value })}
+            />
+            <p className="text-xs text-muted-foreground">
+              Sem coordenadas, o mapa usa o endereço indicado acima.
+            </p>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="l-ref">Ponto de referência (opcional)</Label>
+            <Input
+              id="l-ref"
+              placeholder="Ex.: em frente ao mercado, portão azul"
+              value={form.location_note}
+              onChange={(e) => setForm({ ...form, location_note: e.target.value })}
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label>Horário de funcionamento</Label>
+            <ul className="grid gap-2">
+              {hours.map((h, i) => (
+                <li
+                  key={h.day}
+                  className="grid gap-2 rounded-lg border border-border p-2.5 sm:grid-cols-[7rem_1fr_auto] sm:items-center"
+                >
+                  <span className="text-sm font-semibold">{DAY_NAMES[h.day]}</span>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="time"
+                      aria-label={`Abertura ${DAY_NAMES[h.day]}`}
+                      disabled={h.closed}
+                      value={h.open}
+                      onChange={(e) =>
+                        setHours(hours.map((x, j) => (i === j ? { ...x, open: e.target.value } : x)))
+                      }
+                    />
+                    <span className="text-xs text-muted-foreground">às</span>
+                    <Input
+                      type="time"
+                      aria-label={`Fecho ${DAY_NAMES[h.day]}`}
+                      disabled={h.closed}
+                      value={h.close}
+                      onChange={(e) =>
+                        setHours(hours.map((x, j) => (i === j ? { ...x, close: e.target.value } : x)))
+                      }
+                    />
+                  </div>
+                  <label className="flex items-center justify-end gap-2 text-xs text-muted-foreground">
+                    Fechado
+                    <Switch
+                      aria-label={`Fechado ${DAY_NAMES[h.day]}`}
+                      checked={h.closed}
+                      onCheckedChange={(v) =>
+                        setHours(hours.map((x, j) => (i === j ? { ...x, closed: v } : x)))
+                      }
+                    />
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="l-desc">Descrição</Label>
-          <Textarea
-            id="l-desc"
-            rows={3}
-            placeholder="O que vende? Entregas? Horário?"
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-          />
-        </div>
-        <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
-          <Label htmlFor="l-ativa" className="cursor-pointer">
-            Loja activa (visível ao público)
-          </Label>
-          <Switch
-            id="l-ativa"
-            checked={form.is_active}
-            onCheckedChange={(v) => setForm({ ...form, is_active: v })}
-          />
-        </div>
+
         <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy} aria-busy={busy}>
           {busy ? "A guardar…" : store ? "Guardar alterações" : "Criar loja"}
         </Button>

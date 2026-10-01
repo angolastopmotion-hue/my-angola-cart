@@ -27,6 +27,7 @@ export function ProductImage({
   className,
   width,
   priority = false,
+  style,
 }: {
   path: string | null;
   alt: string;
@@ -34,6 +35,7 @@ export function ProductImage({
   /** Largura da miniatura pedida ao servidor (px). Omitir para tamanho original. */
   width?: number;
   priority?: boolean;
+  style?: React.CSSProperties;
 }) {
   const { data: url } = useQuery({
     queryKey: ["produto-img", path, width ?? "full"],
@@ -46,6 +48,7 @@ export function ProductImage({
     return (
       <div
         className={cn("flex items-center justify-center bg-muted text-muted-foreground", className)}
+        style={style}
         aria-hidden
       >
         <ImageIcon className="size-6" aria-hidden />
@@ -60,6 +63,7 @@ export function ProductImage({
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       fetchPriority={priority ? "high" : "auto"}
+      style={style}
       className={cn("bg-muted object-cover", className)}
       onError={(e) => {
         e.currentTarget.style.visibility = "hidden";
@@ -67,3 +71,4 @@ export function ProductImage({
     />
   );
 }
+

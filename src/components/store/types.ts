@@ -22,7 +22,17 @@ export type StoreInfo = {
   description: string | null;
   logo_url: string | null;
   slogan: string | null;
+  address?: string | null;
+  city?: string | null;
+  province?: string | null;
+  map_url?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  opening_hours?: unknown;
+  location_note?: string | null;
+  show_location?: boolean | null;
 };
+
 
 export type SortKey = "recentes" | "nome" | "preco-asc" | "preco-desc";
 

@@ -34,7 +34,10 @@ function LojaPublica() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("stores")
-        .select("id, name, slug, whatsapp, description, logo_url, slogan, template, theme")
+        .select(
+          "id, name, slug, whatsapp, description, logo_url, slogan, template, theme, address, city, province, map_url, latitude, longitude, opening_hours, location_note, show_location",
+        )
+
         .eq("slug", slug)
         .eq("is_active", true)
         .maybeSingle();

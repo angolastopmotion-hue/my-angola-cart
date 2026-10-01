@@ -144,7 +144,7 @@ function Personalizar() {
             template: templateId,
             draft_theme: themeJson,
             draft_template: templateId,
-            logo_url: theme.logoUrl || null,
+            logo_url: theme.logoUrl || store.logo_url || null,
             slogan: theme.slogan || null,
           };
     const { error } = await supabase.from("stores").update(payload).eq("id", store.id);
