@@ -15,6 +15,14 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAssinaturasRouteImport } from './routes/admin.assinaturas'
+import { Route as AdminConfiguracoesRouteImport } from './routes/admin.configuracoes'
+import { Route as AdminLojasRouteImport } from './routes/admin.lojas'
+import { Route as AdminPagamentosRouteImport } from './routes/admin.pagamentos'
+import { Route as AdminPlanosRouteImport } from './routes/admin.planos'
+import { Route as AdminTemplatesRouteImport } from './routes/admin.templates'
+import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
 import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
 import { Route as AuthenticatedPainelIndexRouteImport } from './routes/_authenticated/painel.index'
 import { Route as AuthenticatedPainelClientesRouteImport } from './routes/_authenticated/painel.clientes'
@@ -52,6 +60,46 @@ const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
   id: '/painel',
   path: '/painel',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAssinaturasRoute = AdminAssinaturasRouteImport.update({
+  id: '/assinaturas',
+  path: '/assinaturas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLojasRoute = AdminLojasRouteImport.update({
+  id: '/lojas',
+  path: '/lojas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPagamentosRoute = AdminPagamentosRouteImport.update({
+  id: '/pagamentos',
+  path: '/pagamentos',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPlanosRoute = AdminPlanosRouteImport.update({
+  id: '/planos',
+  path: '/planos',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTemplatesRoute = AdminTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => AdminRoute,
 } as any)
 const LojaSlugRoute = LojaSlugRouteImport.update({
   id: '/loja/$slug',
@@ -102,11 +150,19 @@ const AuthenticatedPainelTemplatesRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/painel': typeof AuthenticatedPainelRouteWithChildren
+  '/admin/assinaturas': typeof AdminAssinaturasRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/lojas': typeof AdminLojasRoute
+  '/admin/pagamentos': typeof AdminPagamentosRoute
+  '/admin/planos': typeof AdminPlanosRoute
+  '/admin/templates': typeof AdminTemplatesRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/painel/clientes': typeof AuthenticatedPainelClientesRoute
   '/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
@@ -117,10 +173,17 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/admin/assinaturas': typeof AdminAssinaturasRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/lojas': typeof AdminLojasRoute
+  '/admin/pagamentos': typeof AdminPagamentosRoute
+  '/admin/planos': typeof AdminPlanosRoute
+  '/admin/templates': typeof AdminTemplatesRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/admin': typeof AdminIndexRoute
   '/painel/clientes': typeof AuthenticatedPainelClientesRoute
   '/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
@@ -133,11 +196,19 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRouteWithChildren
+  '/admin/assinaturas': typeof AdminAssinaturasRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/lojas': typeof AdminLojasRoute
+  '/admin/pagamentos': typeof AdminPagamentosRoute
+  '/admin/planos': typeof AdminPlanosRoute
+  '/admin/templates': typeof AdminTemplatesRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/_authenticated/painel/clientes': typeof AuthenticatedPainelClientesRoute
   '/_authenticated/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/_authenticated/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
@@ -154,7 +225,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/redefinir-senha'
     | '/painel'
+    | '/admin/assinaturas'
+    | '/admin/configuracoes'
+    | '/admin/lojas'
+    | '/admin/pagamentos'
+    | '/admin/planos'
+    | '/admin/templates'
+    | '/admin/usuarios'
     | '/loja/$slug'
+    | '/admin/'
     | '/painel/clientes'
     | '/painel/loja'
     | '/painel/pedidos'
@@ -165,10 +244,17 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
     | '/auth'
     | '/redefinir-senha'
+    | '/admin/assinaturas'
+    | '/admin/configuracoes'
+    | '/admin/lojas'
+    | '/admin/pagamentos'
+    | '/admin/planos'
+    | '/admin/templates'
+    | '/admin/usuarios'
     | '/loja/$slug'
+    | '/admin'
     | '/painel/clientes'
     | '/painel/loja'
     | '/painel/pedidos'
@@ -184,7 +270,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/redefinir-senha'
     | '/_authenticated/painel'
+    | '/admin/assinaturas'
+    | '/admin/configuracoes'
+    | '/admin/lojas'
+    | '/admin/pagamentos'
+    | '/admin/planos'
+    | '/admin/templates'
+    | '/admin/usuarios'
     | '/loja/$slug'
+    | '/admin/'
     | '/_authenticated/painel/clientes'
     | '/_authenticated/painel/loja'
     | '/_authenticated/painel/pedidos'
@@ -197,7 +291,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   LojaSlugRoute: typeof LojaSlugRoute
@@ -246,6 +340,62 @@ declare module '@tanstack/react-router' {
       fullPath: '/painel'
       preLoaderRoute: typeof AuthenticatedPainelRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/assinaturas': {
+      id: '/admin/assinaturas'
+      path: '/assinaturas'
+      fullPath: '/admin/assinaturas'
+      preLoaderRoute: typeof AdminAssinaturasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/configuracoes': {
+      id: '/admin/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/admin/configuracoes'
+      preLoaderRoute: typeof AdminConfiguracoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/lojas': {
+      id: '/admin/lojas'
+      path: '/lojas'
+      fullPath: '/admin/lojas'
+      preLoaderRoute: typeof AdminLojasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pagamentos': {
+      id: '/admin/pagamentos'
+      path: '/pagamentos'
+      fullPath: '/admin/pagamentos'
+      preLoaderRoute: typeof AdminPagamentosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/planos': {
+      id: '/admin/planos'
+      path: '/planos'
+      fullPath: '/admin/planos'
+      preLoaderRoute: typeof AdminPlanosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/templates': {
+      id: '/admin/templates'
+      path: '/templates'
+      fullPath: '/admin/templates'
+      preLoaderRoute: typeof AdminTemplatesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/usuarios': {
+      id: '/admin/usuarios'
+      path: '/usuarios'
+      fullPath: '/admin/usuarios'
+      preLoaderRoute: typeof AdminUsuariosRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/loja/$slug': {
       id: '/loja/$slug'
@@ -340,10 +490,34 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface AdminRouteChildren {
+  AdminAssinaturasRoute: typeof AdminAssinaturasRoute
+  AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
+  AdminLojasRoute: typeof AdminLojasRoute
+  AdminPagamentosRoute: typeof AdminPagamentosRoute
+  AdminPlanosRoute: typeof AdminPlanosRoute
+  AdminTemplatesRoute: typeof AdminTemplatesRoute
+  AdminUsuariosRoute: typeof AdminUsuariosRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAssinaturasRoute: AdminAssinaturasRoute,
+  AdminConfiguracoesRoute: AdminConfiguracoesRoute,
+  AdminLojasRoute: AdminLojasRoute,
+  AdminPagamentosRoute: AdminPagamentosRoute,
+  AdminPlanosRoute: AdminPlanosRoute,
+  AdminTemplatesRoute: AdminTemplatesRoute,
+  AdminUsuariosRoute: AdminUsuariosRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   LojaSlugRoute: LojaSlugRoute,
