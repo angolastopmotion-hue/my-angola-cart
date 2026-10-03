@@ -60,7 +60,7 @@ function AdminUsuarios() {
       await supabase.from("subscriptions").update({ status: "cancelada" }).eq("user_id", user.id);
     }
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`Conta ${status === "ativo" ? "activada" : status === "suspenso" ? "suspensa" : "cancelada"}.`);
     setSel({ ...user, status });
     qc.invalidateQueries({ queryKey: ["admin-usuarios"] });

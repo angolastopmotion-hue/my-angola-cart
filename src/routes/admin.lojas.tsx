@@ -35,7 +35,7 @@ function AdminLojas() {
 
   async function toggle(id: string, v: boolean) {
     const { error } = await supabase.from("stores").update({ is_active: v }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(v ? "Loja activada." : "Loja desactivada.");
     qc.invalidateQueries({ queryKey: ["admin-lojas"] });
   }

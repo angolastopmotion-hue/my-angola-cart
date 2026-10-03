@@ -54,7 +54,7 @@ function AdminConfig() {
     setBusy(true);
     const { error } = await supabase.from("platform_settings").upsert({ key: "geral", value: f });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Configurações guardadas.");
     qc.invalidateQueries({ queryKey: ["admin-config"] });
   }
