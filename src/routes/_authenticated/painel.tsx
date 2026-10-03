@@ -1,10 +1,13 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { Package, ClipboardList, Users, Store as StoreIcon, ExternalLink, LogOut, LayoutDashboard, LayoutTemplate, Palette } from "lucide-react";
+import { Package, ClipboardList, Users, Store as StoreIcon, ExternalLink, LogOut, LayoutDashboard, LayoutTemplate, Palette, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
+import { useAuth } from "@/lib/useAuth";
+import { useIsAdmin } from "@/lib/useAdmin";
+
 
 export const Route = createFileRoute("/_authenticated/painel")({
   component: PainelLayout,
@@ -38,6 +41,31 @@ function PainelLayout() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: store } = useMyStore();
+  const { user } = useAuth();
+  const { isAdmin } = useIsAdmin();
+
+  const { data: perfil } = useQuery({
+    queryKey: ["meu-perfil", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const u = user!;
+      const { data: existente } = await supabase.from("profiles").select("status").eq("id", u.id).maybeSingle();
+      if (!existente) {
+        await supabase.from("profiles").insert({
+          id: u.id,
+          email: u.email ?? null,
+          full_name: (u.user_metadata?.["full_name"] as string | undefined) ?? (u.user_metadata?.["name"] as string | undefined) ?? null,
+        });
+      }
+      const { data: sub } = await supabase.from("subscriptions").select("id").eq("user_id", u.id).maybeSingle();
+      if (!sub) {
+        const fim = new Date();
+        fim.setDate(fim.getDate() + 14);
+        await supabase.from("subscriptions").insert({ user_id: u.id, plan_code: "trial", status: "trial", trial_ends_at: fim.toISOString() });
+      }
+      return { status: existente?.status ?? "ativo" };
+    },
+  });
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -47,6 +75,19 @@ function PainelLayout() {
     navigate({ to: "/", replace: true });
   }
 
+  if (perfil && perfil.status !== "ativo") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
+        <h1 className="text-2xl font-bold">Conta {perfil.status === "suspenso" ? "suspensa" : "cancelada"}</h1>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          O acesso ao painel está bloqueado. Fale com o suporte VendaZap para regularizar a sua conta.
+        </p>
+        <button onClick={handleSignOut} className="text-sm font-semibold text-primary underline">Sair</button>
+      </div>
+    );
+  }
+
+
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
@@ -55,6 +96,14 @@ function PainelLayout() {
             Venda<span className="text-primary">Zap</span>
           </Link>
           <div className="flex items-center gap-2">
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary"
+              >
+                <ShieldCheck className="size-3.5" /> Admin
+              </Link>
+            )}
             {store && (
               <Link
                 to="/loja/$slug"

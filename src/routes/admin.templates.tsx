@@ -17,7 +17,7 @@ function AdminTemplates() {
 
   async function toggle(id: string, active: boolean) {
     const { error } = await supabase.from("platform_templates").upsert({ template_id: id, is_active: active });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(active ? "Template disponível para os vendedores." : "Template escondido dos vendedores.");
     qc.invalidateQueries({ queryKey: ["templates-desactivados"] });
   }

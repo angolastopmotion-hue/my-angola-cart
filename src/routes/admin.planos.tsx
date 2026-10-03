@@ -78,7 +78,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       is_active: f.is_active,
     }).eq("id", plan.id);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Plano guardado.");
     qc.invalidateQueries({ queryKey: ["admin-planos"] });
   }

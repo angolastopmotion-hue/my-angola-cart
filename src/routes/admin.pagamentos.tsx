@@ -35,7 +35,7 @@ function AdminPagamentos() {
 
   async function setEstado(id: string, status: string) {
     const { error } = await supabase.from("payments").update({ status, paid_at: status === "pago" ? new Date().toISOString() : null }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Pagamento actualizado.");
     qc.invalidateQueries({ queryKey: ["admin-pagamentos"] });
     qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
@@ -43,9 +43,9 @@ function AdminPagamentos() {
 
   async function registar(e: React.FormEvent) {
     e.preventDefault();
-    if (!novo.user_id || busy) return toast.error("Escolha a conta.");
+    if (!novo.user_id || busy) { toast.error("Escolha a conta."); return; }
     const valor = Number(novo.amount_kz);
-    if (!valor || valor < 0) return toast.error("Indique um valor válido.");
+    if (!valor || valor < 0) { toast.error("Indique um valor válido."); return; }
     setBusy(true);
     const { error } = await supabase.from("payments").insert({
       user_id: novo.user_id,
@@ -56,7 +56,7 @@ function AdminPagamentos() {
       status: "pendente",
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Pagamento registado.");
     setNovo({ ...novo, amount_kz: "", reference: "" });
     qc.invalidateQueries({ queryKey: ["admin-pagamentos"] });

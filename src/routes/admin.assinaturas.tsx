@@ -40,7 +40,7 @@ function AdminAssinaturas() {
       extra["trial_ends_at"] = d.toISOString();
     }
     const { error } = await supabase.from("subscriptions").update({ ...patch, ...extra }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Assinatura actualizada.");
     qc.invalidateQueries({ queryKey: ["admin-assinaturas"] });
     qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
