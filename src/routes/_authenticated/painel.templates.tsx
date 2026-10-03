@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
+import { useDisabledTemplates } from "@/lib/useAdmin";
 import { mergeTheme, type ThemePatch } from "@/lib/storeTheme";
 import { Storefront } from "@/components/store/Storefront";
 import { PreviewFrame } from "@/components/store/PreviewFrame";
@@ -30,6 +31,8 @@ function TemplatesPage() {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [device, setDevice] = useState<DeviceKey>("desktop");
   const [applying, setApplying] = useState<string | null>(null);
+  const { data: desactivados = [] } = useDisabledTemplates();
+  const disponiveis = TEMPLATES.filter((t) => !desactivados.includes(t.id) || t.id === store?.template);
 
   const { data: produtos } = useQuery({
     queryKey: ["produtos-preview", store?.id],
@@ -88,7 +91,7 @@ function TemplatesPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {TEMPLATES.map((t) => {
+        {disponiveis.map((t) => {
           const isActive = t.id === activo;
           const cores = mergeTheme(t.defaults).colors;
           return (
