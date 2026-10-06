@@ -5,6 +5,7 @@ import { ProductImage } from "@/components/ProductImage";
 import { effectivePrice, formatKz } from "@/lib/vendazap";
 import {
   DAY_NAMES,
+  brasiliaNow,
   directionsUrl,
   fullAddress,
   hasHours,
@@ -444,8 +445,7 @@ export function StoreLocationSection({ ctx, id = "localizacao" }: { ctx: Storefr
   const mapa = mapEmbedUrl(loc);
   const direccoes = directionsUrl(loc);
   const endereco = fullAddress(loc);
-  const hoje = new Date();
-  const diaHoje = new Date(hoje.getTime() + (60 + hoje.getTimezoneOffset()) * 60_000).getDay();
+  const diaHoje = brasiliaNow().getDay();
   const borda = "color-mix(in oklab, var(--sf-text) 14%, transparent)";
 
   return (

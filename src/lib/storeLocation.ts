@@ -1,28 +1,23 @@
-/** Horário, localização e mapa da loja física (Angola). */
+/** Horário, localização e mapa da loja física (Brasil). */
 
-export const ANGOLA_PROVINCES = [
-  "Bengo",
-  "Benguela",
-  "Bié",
-  "Cabinda",
-  "Cuando",
-  "Cuanza Norte",
-  "Cuanza Sul",
-  "Cubango",
-  "Cunene",
-  "Huambo",
-  "Huíla",
-  "Icolo e Bengo",
-  "Luanda",
-  "Lunda Norte",
-  "Lunda Sul",
-  "Malanje",
-  "Moxico",
-  "Moxico Leste",
-  "Namibe",
-  "Uíge",
-  "Zaire",
+export const BRAZIL_STATES = [
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
+  "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
 ] as const;
+
+export const BRAZIL_STATE_NAMES: Record<string, string> = {
+  AC: "Acre", AL: "Alagoas", AP: "Amapá", AM: "Amazonas", BA: "Bahia", CE: "Ceará",
+  DF: "Distrito Federal", ES: "Espírito Santo", GO: "Goiás", MA: "Maranhão", MT: "Mato Grosso",
+  MS: "Mato Grosso do Sul", MG: "Minas Gerais", PA: "Pará", PB: "Paraíba", PR: "Paraná",
+  PE: "Pernambuco", PI: "Piauí", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte",
+  RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima", SC: "Santa Catarina",
+  SP: "São Paulo", SE: "Sergipe", TO: "Tocantins",
+};
+
+/** Data/hora actual em Brasília (UTC-3, sem horário de verão). */
+export function brasiliaNow(now: Date = new Date()): Date {
+  return new Date(now.getTime() + (now.getTimezoneOffset() - 180) * 60_000);
+}
 
 export type DayHours = {
   /** 0 = Domingo … 6 = Sábado */
@@ -70,12 +65,12 @@ function minutes(hhmm: string): number {
   return Number(h ?? 0) * 60 + Number(m ?? 0);
 }
 
-/** Estado actual da loja física, na hora de Angola (UTC+1). */
+/** Situação atual da loja física, no horário de Brasília. */
 export function openState(hours: DayHours[], now: Date = new Date()): {
   open: boolean;
   label: string;
 } {
-  const luanda = new Date(now.getTime() + (60 + now.getTimezoneOffset()) * 60_000);
+  const luanda = brasiliaNow(now);
   const today = hours.find((h) => h.day === luanda.getDay());
   if (!today || today.closed) return { open: false, label: "Fechado hoje" };
   const cur = luanda.getHours() * 60 + luanda.getMinutes();
@@ -99,7 +94,7 @@ export type StoreLocation = {
 };
 
 export function fullAddress(loc: StoreLocation): string {
-  return [loc.address, loc.city, loc.province, "Angola"].filter(Boolean).join(", ");
+  return [loc.address, loc.city, loc.province, "Brasil"].filter(Boolean).join(", ");
 }
 
 /** Endereço do iframe do mapa (sem chave de API). */
