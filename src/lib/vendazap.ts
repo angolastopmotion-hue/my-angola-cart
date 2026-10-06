@@ -20,15 +20,19 @@ export const STATUS_CLASS: Record<OrderStatus, string> = {
   cancelado: "bg-destructive/15 text-destructive",
 };
 
-const kzFormatter = new Intl.NumberFormat("pt-AO", {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
+const brlFormatter = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
 });
 
-export function formatKz(value: number | string | null | undefined): string {
+/** Formata valores em reais (R$). Os campos *_kz guardam o valor em reais. */
+export function formatBRL(value: number | string | null | undefined): string {
   const n = typeof value === "string" ? Number(value) : (value ?? 0);
-  return `${kzFormatter.format(Number.isFinite(n) ? n : 0)} Kz`;
+  return brlFormatter.format(Number.isFinite(n) ? n : 0);
 }
+
+/** @deprecated nome antigo — mantém compatibilidade; formata em R$. */
+export const formatKz = formatBRL;
 
 export function slugify(input: string): string {
   return input
@@ -40,13 +44,19 @@ export function slugify(input: string): string {
     .slice(0, 40);
 }
 
-/** Normaliza para o formato aceite pelo WhatsApp (código de Angola 244 por omissão). */
+/** Normaliza para o formato do WhatsApp (Brasil, código 55, por padrão). */
 export function normalizeWhatsapp(raw: string): string {
-  const digits = raw.replace(/\D/g, "");
-  if (digits.startsWith("244")) return digits;
-  if (digits.startsWith("0")) return `244${digits.slice(1)}`;
-  if (digits.length === 9) return `244${digits}`;
+  let digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("0")) digits = digits.replace(/^0+/, "");
+  if (digits.length === 10 || digits.length === 11) return `55${digits}`;
   return digits;
+}
+
+/** Valida celular/telefone brasileiro com DDD (10 ou 11 dígitos), aceitando +55. */
+export function isValidBrPhone(raw: string): boolean {
+  const n = normalizeWhatsapp(raw);
+  return /^55\d{10,11}$/.test(n);
 }
 
 export function waLink(phone: string, message: string): string {
@@ -94,7 +104,7 @@ export function buildOrderMessage(args: {
     args.address ? `Entrega: ${args.address}` : "",
     args.notes ? `Nota: ${args.notes}` : "",
     "",
-    "Enviado por VendaZap Angola",
+    "Enviado por VendaZap",
   ]
     .filter(Boolean)
     .join("\n");
