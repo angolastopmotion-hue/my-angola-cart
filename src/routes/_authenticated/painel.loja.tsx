@@ -12,9 +12,12 @@ import { ProductImage } from "@/components/ProductImage";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
 import { useAuth } from "@/lib/useAuth";
-import { slugify } from "@/lib/vendazap";
+import { isValidBrPhone, slugify } from "@/lib/vendazap";
+import { useMyPlan } from "@/lib/plans";
+import { UpgradeNotice } from "@/components/UpgradeNotice";
 import {
-  ANGOLA_PROVINCES,
+  BRAZIL_STATES,
+  BRAZIL_STATE_NAMES,
   DAY_NAMES,
   defaultHours,
   normalizeHours,
@@ -63,6 +66,7 @@ function MinhaLoja() {
   const [hours, setHours] = useState<DayHours[]>(defaultHours());
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const { features } = useMyPlan();
 
   useEffect(() => {
     if (store) {
@@ -105,7 +109,7 @@ function MinhaLoja() {
         .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
       if (error) throw error;
       setForm((f) => ({ ...f, logo_url: path }));
-      toast.success("Logo carregada. Guarde para publicar.");
+      toast.success("Logo carregada. Salve para publicar.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Falha ao carregar a logo");
     } finally {
@@ -122,6 +126,10 @@ function MinhaLoja() {
       toast.error("O link da loja precisa de letras ou números.");
       return;
     }
+    if (!isValidBrPhone(form.whatsapp)) {
+      toast.error("Informe um WhatsApp válido com DDD, ex.: (11) 98765-4321.");
+      return;
+    }
     if (!linkValido(form.map_url)) {
       toast.error("O link do mapa deve começar por http:// ou https://");
       return;
@@ -129,7 +137,11 @@ function MinhaLoja() {
     const lat = form.latitude.trim() ? Number(form.latitude.replace(",", ".")) : null;
     const lng = form.longitude.trim() ? Number(form.longitude.replace(",", ".")) : null;
     if ((lat !== null && Number.isNaN(lat)) || (lng !== null && Number.isNaN(lng))) {
-      toast.error("Latitude e longitude devem ser números (ex.: -8.838333).");
+      toast.error("Latitude e longitude devem ser números (ex.: -23.550520).");
+      return;
+    }
+    if ((lat !== null && Math.abs(lat) > 90) || (lng !== null && Math.abs(lng) > 180)) {
+      toast.error("Coordenadas fora do intervalo válido.");
       return;
     }
     setBusy(true);
@@ -139,7 +151,7 @@ function MinhaLoja() {
       whatsapp: form.whatsapp.trim(),
       description: form.description.trim() || null,
       is_active: form.is_active,
-      logo_url: form.logo_url.trim() || null,
+      logo_url: features.logo ? form.logo_url.trim() || null : (store?.logo_url ?? null),
       address: form.address.trim() || null,
       city: form.city.trim() || null,
       province: form.province.trim() || null,
@@ -147,7 +159,7 @@ function MinhaLoja() {
       latitude: lat,
       longitude: lng,
       location_note: form.location_note.trim() || null,
-      show_location: form.show_location,
+      show_location: features.location ? form.show_location : false,
       opening_hours: hours,
     };
     try {
@@ -233,7 +245,7 @@ function MinhaLoja() {
             <Input
               id="l-nome"
               required
-              placeholder="Ex.: Moda Kiala"
+              placeholder="Ex.: Moda Bella"
               value={form.name}
               onChange={(e) =>
                 setForm({ ...form, name: e.target.value, slug: store ? form.slug : slugify(e.target.value) })
@@ -241,8 +253,9 @@ function MinhaLoja() {
             />
           </div>
 
-          <div className="grid gap-2">
+          <fieldset disabled={!features.logo} className="grid gap-2 disabled:opacity-60">
             <Label>Logo da loja</Label>
+            {!features.logo && <UpgradeNotice text="A logo da sua marca está disponível a partir do plano Semanal." />}
             <div className="flex flex-wrap items-center gap-3">
               <div className="size-20 overflow-hidden rounded-xl border border-border bg-muted">
                 {form.logo_url ? (
@@ -301,7 +314,7 @@ function MinhaLoja() {
               value={form.logo_url.startsWith("http") ? form.logo_url : ""}
               onChange={(e) => setForm({ ...form, logo_url: e.target.value })}
             />
-          </div>
+          </fieldset>
 
           <div className="grid gap-1.5">
             <Label htmlFor="l-slug">Link da loja</Label>
@@ -320,7 +333,7 @@ function MinhaLoja() {
             <Input
               id="l-wa"
               required
-              placeholder="Ex.: 923 456 789"
+              placeholder="Ex.: (11) 98765-4321"
               value={form.whatsapp}
               onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
             />
@@ -359,13 +372,17 @@ function MinhaLoja() {
             </div>
           </div>
 
+          {!features.location && (
+            <UpgradeNotice text="Horário, localização e mapa na loja estão disponíveis a partir do plano Semanal." />
+          )}
           <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
             <Label htmlFor="l-mostrar" className="cursor-pointer">
               Mostrar localização e horário na loja
             </Label>
             <Switch
               id="l-mostrar"
-              checked={form.show_location}
+              disabled={!features.location}
+              checked={features.location && form.show_location}
               onCheckedChange={(v) => setForm({ ...form, show_location: v })}
             />
           </div>
@@ -374,33 +391,33 @@ function MinhaLoja() {
             <Label htmlFor="l-end">Endereço</Label>
             <Input
               id="l-end"
-              placeholder="Ex.: Rua Che Guevara, nº 12, Maianga"
+              placeholder="Ex.: Rua Augusta, 1200 — Consolação"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="l-cid">Município / cidade</Label>
+              <Label htmlFor="l-cid">Cidade</Label>
               <Input
                 id="l-cid"
-                placeholder="Ex.: Luanda"
+                placeholder="Ex.: São Paulo"
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="l-prov">Província</Label>
+              <Label htmlFor="l-prov">Estado (UF)</Label>
               <select
                 id="l-prov"
                 value={form.province}
                 onChange={(e) => setForm({ ...form, province: e.target.value })}
                 className="h-10 rounded-md border border-input bg-background px-3 text-sm"
               >
-                <option value="">Escolher província…</option>
-                {ANGOLA_PROVINCES.map((p) => (
+                <option value="">Escolher estado…</option>
+                {BRAZIL_STATES.map((p) => (
                   <option key={p} value={p}>
-                    {p}
+                    {p} — {BRAZIL_STATE_NAMES[p]}
                   </option>
                 ))}
               </select>
@@ -412,7 +429,7 @@ function MinhaLoja() {
               <Input
                 id="l-lat"
                 inputMode="decimal"
-                placeholder="-8.838333"
+                placeholder="-23.550520"
                 value={form.latitude}
                 onChange={(e) => setForm({ ...form, latitude: e.target.value })}
               />
@@ -422,7 +439,7 @@ function MinhaLoja() {
               <Input
                 id="l-lng"
                 inputMode="decimal"
-                placeholder="13.234444"
+                placeholder="-46.633308"
                 value={form.longitude}
                 onChange={(e) => setForm({ ...form, longitude: e.target.value })}
               />

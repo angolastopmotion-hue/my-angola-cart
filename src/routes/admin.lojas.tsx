@@ -43,7 +43,7 @@ function AdminLojas() {
   return (
     <div>
       <PageTitle title="Lojas" subtitle={`${data?.length ?? 0} lojas criadas`}>
-        <Input className="w-full sm:w-72" placeholder="Pesquisar loja, cidade ou província" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input className="w-full sm:w-72" placeholder="Pesquisar loja, cidade ou estado" value={q} onChange={(e) => setQ(e.target.value)} />
       </PageTitle>
       <Table head={["Loja", "WhatsApp", "Local", "Modelo", "Produtos", "Pedidos", "Criada", "Activa"]} empty={!lista.length}>
         {lista.map((l) => (

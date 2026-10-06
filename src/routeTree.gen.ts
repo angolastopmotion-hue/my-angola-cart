@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -25,6 +26,7 @@ import { Route as AdminTemplatesRouteImport } from './routes/admin.templates'
 import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
 import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
 import { Route as AuthenticatedPainelIndexRouteImport } from './routes/_authenticated/painel.index'
+import { Route as AuthenticatedPainelAssinaturaRouteImport } from './routes/_authenticated/painel.assinatura'
 import { Route as AuthenticatedPainelClientesRouteImport } from './routes/_authenticated/painel.clientes'
 import { Route as AuthenticatedPainelLojaRouteImport } from './routes/_authenticated/painel.loja'
 import { Route as AuthenticatedPainelPedidosRouteImport } from './routes/_authenticated/painel.pedidos'
@@ -49,6 +51,11 @@ const AdminRoute = AdminRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosRoute = PlanosRouteImport.update({
+  id: '/planos',
+  path: '/planos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
@@ -112,6 +119,12 @@ const AuthenticatedPainelIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedPainelRoute,
   } as any)
+const AuthenticatedPainelAssinaturaRoute =
+  AuthenticatedPainelAssinaturaRouteImport.update({
+    id: '/assinatura',
+    path: '/assinatura',
+    getParentRoute: () => AuthenticatedPainelRoute,
+  } as any)
 const AuthenticatedPainelClientesRoute =
   AuthenticatedPainelClientesRouteImport.update({
     id: '/clientes',
@@ -152,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/planos': typeof PlanosRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/painel': typeof AuthenticatedPainelRouteWithChildren
   '/admin/assinaturas': typeof AdminAssinaturasRoute
@@ -163,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/painel/assinatura': typeof AuthenticatedPainelAssinaturaRoute
   '/painel/clientes': typeof AuthenticatedPainelClientesRoute
   '/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
@@ -174,6 +189,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/planos': typeof PlanosRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/admin/assinaturas': typeof AdminAssinaturasRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
@@ -184,6 +200,7 @@ export interface FileRoutesByTo {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/painel/assinatura': typeof AuthenticatedPainelAssinaturaRoute
   '/painel/clientes': typeof AuthenticatedPainelClientesRoute
   '/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
@@ -198,6 +215,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/planos': typeof PlanosRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRouteWithChildren
   '/admin/assinaturas': typeof AdminAssinaturasRoute
@@ -209,6 +227,7 @@ export interface FileRoutesById {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/_authenticated/painel/assinatura': typeof AuthenticatedPainelAssinaturaRoute
   '/_authenticated/painel/clientes': typeof AuthenticatedPainelClientesRoute
   '/_authenticated/painel/loja': typeof AuthenticatedPainelLojaRoute
   '/_authenticated/painel/pedidos': typeof AuthenticatedPainelPedidosRoute
@@ -223,6 +242,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/planos'
     | '/redefinir-senha'
     | '/painel'
     | '/admin/assinaturas'
@@ -234,6 +254,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/loja/$slug'
     | '/admin/'
+    | '/painel/assinatura'
     | '/painel/clientes'
     | '/painel/loja'
     | '/painel/pedidos'
@@ -245,6 +266,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/planos'
     | '/redefinir-senha'
     | '/admin/assinaturas'
     | '/admin/configuracoes'
@@ -255,6 +277,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/loja/$slug'
     | '/admin'
+    | '/painel/assinatura'
     | '/painel/clientes'
     | '/painel/loja'
     | '/painel/pedidos'
@@ -268,6 +291,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/admin'
     | '/auth'
+    | '/planos'
     | '/redefinir-senha'
     | '/_authenticated/painel'
     | '/admin/assinaturas'
@@ -279,6 +303,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/loja/$slug'
     | '/admin/'
+    | '/_authenticated/painel/assinatura'
     | '/_authenticated/painel/clientes'
     | '/_authenticated/painel/loja'
     | '/_authenticated/painel/pedidos'
@@ -293,6 +318,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
+  PlanosRoute: typeof PlanosRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   LojaSlugRoute: typeof LojaSlugRoute
 }
@@ -325,6 +351,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos': {
+      id: '/planos'
+      path: '/planos'
+      fullPath: '/planos'
+      preLoaderRoute: typeof PlanosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/redefinir-senha': {
@@ -411,6 +444,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPainelIndexRouteImport
       parentRoute: typeof AuthenticatedPainelRoute
     }
+    '/_authenticated/painel/assinatura': {
+      id: '/_authenticated/painel/assinatura'
+      path: '/assinatura'
+      fullPath: '/painel/assinatura'
+      preLoaderRoute: typeof AuthenticatedPainelAssinaturaRouteImport
+      parentRoute: typeof AuthenticatedPainelRoute
+    }
     '/_authenticated/painel/clientes': {
       id: '/_authenticated/painel/clientes'
       path: '/clientes'
@@ -457,6 +497,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedPainelRouteChildren {
+  AuthenticatedPainelAssinaturaRoute: typeof AuthenticatedPainelAssinaturaRoute
   AuthenticatedPainelClientesRoute: typeof AuthenticatedPainelClientesRoute
   AuthenticatedPainelLojaRoute: typeof AuthenticatedPainelLojaRoute
   AuthenticatedPainelPedidosRoute: typeof AuthenticatedPainelPedidosRoute
@@ -467,6 +508,7 @@ interface AuthenticatedPainelRouteChildren {
 }
 
 const AuthenticatedPainelRouteChildren: AuthenticatedPainelRouteChildren = {
+  AuthenticatedPainelAssinaturaRoute: AuthenticatedPainelAssinaturaRoute,
   AuthenticatedPainelClientesRoute: AuthenticatedPainelClientesRoute,
   AuthenticatedPainelLojaRoute: AuthenticatedPainelLojaRoute,
   AuthenticatedPainelPedidosRoute: AuthenticatedPainelPedidosRoute,
@@ -519,6 +561,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
+  PlanosRoute: PlanosRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   LojaSlugRoute: LojaSlugRoute,
 }
