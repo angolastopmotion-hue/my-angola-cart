@@ -172,8 +172,8 @@ function Produtos() {
     setForm({
       name: p.name,
       description: p.description ?? "",
-      price_kz: String(p.price_kz),
-      promo_price_kz: p.promo_price_kz ? String(p.promo_price_kz) : "",
+      price_kz: String(p.price_kz).replace(".", ","),
+      promo_price_kz: p.promo_price_kz ? String(p.promo_price_kz).replace(".", ",") : "",
       stock: String(p.stock),
       is_active: p.is_active,
       image_link: externa ? p.image_url! : "",
@@ -481,24 +481,21 @@ function Produtos() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5">
-                <Label htmlFor="p-preco">Preço (Kz)</Label>
+                <Label htmlFor="p-preco">Preço (R$)</Label>
                 <Input
                   id="p-preco"
-                  type="number"
-                  min={0}
-                  step="0.01"
+                  inputMode="decimal"
+                  placeholder="0,00"
                   required
                   value={form.price_kz}
                   onChange={(e) => setForm({ ...form, price_kz: e.target.value })}
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="p-promo">Promoção (Kz)</Label>
+                <Label htmlFor="p-promo">Promoção (R$)</Label>
                 <Input
                   id="p-promo"
-                  type="number"
-                  min={0}
-                  step="0.01"
+                  inputMode="decimal"
                   placeholder="opcional"
                   value={form.promo_price_kz}
                   onChange={(e) => setForm({ ...form, promo_price_kz: e.target.value })}
@@ -510,7 +507,9 @@ function Produtos() {
               <Input
                 id="p-stock"
                 type="number"
+                inputMode="numeric"
                 min={0}
+                step={1}
                 required
                 value={form.stock}
                 onChange={(e) => setForm({ ...form, stock: e.target.value })}
