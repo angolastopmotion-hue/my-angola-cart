@@ -31,6 +31,15 @@ export function formatBRL(value: number | string | null | undefined): string {
   return brlFormatter.format(Number.isFinite(n) ? n : 0);
 }
 
+/** Converte "1.234,56", "10,90" ou "10.90" em número. Devolve NaN se inválido. */
+export function parseMoney(raw: string | number | null | undefined): number {
+  if (typeof raw === "number") return raw;
+  const t = (raw ?? "").toString().trim().replace(/[R$\s]/g, "");
+  if (!t) return NaN;
+  const norm = t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t;
+  return /^-?\d+(\.\d+)?$/.test(norm) ? Number(norm) : NaN;
+}
+
 /** @deprecated nome antigo — mantém compatibilidade; formata em R$. */
 export const formatKz = formatBRL;
 

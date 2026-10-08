@@ -26,8 +26,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
+import { useMyPlan, PLAN_LABEL } from "@/lib/plans";
+import { UpgradeNotice } from "@/components/UpgradeNotice";
 import { useAuth } from "@/lib/useAuth";
-import { formatKz } from "@/lib/vendazap";
+import { formatKz, parseMoney } from "@/lib/vendazap";
 import { ProductImage } from "@/components/ProductImage";
 import { youtubeId } from "@/components/store/parts";
 
@@ -100,6 +102,7 @@ function Produtos() {
   const [ordem, setOrdem] = useState<Ordem>("recentes");
   const [apenasActivos, setApenasActivos] = useState(false);
   const [pagina, setPagina] = useState(1);
+  const { plan, features } = useMyPlan();
 
 
   const { data: produtos } = useQuery({
@@ -148,7 +151,14 @@ function Produtos() {
     setPagina(1);
   }, [busca, ordem, apenasActivos]);
 
+  const limite = features.maxProducts;
+  const noLimite = limite !== null && (produtos?.length ?? 0) >= limite;
+
   function openNew() {
+    if (noLimite) {
+      toast.error(`O plano ${PLAN_LABEL[plan]} permite até ${limite} produtos. Faça upgrade para adicionar mais.`);
+      return;
+    }
     setEditing(null);
     setForm(emptyForm);
     setPhoto(null);
@@ -214,25 +224,44 @@ function Produtos() {
       toast.error(`A descrição deve ter no máximo ${DESC_MAX} caracteres.`);
       return;
     }
+    const preco = parseMoney(form.price_kz);
+    const promo = form.promo_price_kz.trim() ? parseMoney(form.promo_price_kz) : null;
+    const estoque = form.stock.trim() ? Number(form.stock) : 0;
+    if (!Number.isFinite(preco) || preco < 0) {
+      toast.error("Preço inválido. Use por exemplo 49,90.");
+      return;
+    }
+    if (promo !== null && (!Number.isFinite(promo) || promo < 0)) {
+      toast.error("Preço promocional inválido. Use por exemplo 39,90.");
+      return;
+    }
+    if (promo !== null && promo >= preco) {
+      toast.error("O preço promocional deve ser menor que o preço normal.");
+      return;
+    }
+    if (!Number.isInteger(estoque) || estoque < 0) {
+      toast.error("O estoque deve ser um número inteiro igual ou maior que zero.");
+      return;
+    }
     setBusy(true);
     try {
       const imageUrl = await resolveImage();
       const linkExterno = form.external_link.trim() || null;
       if (linkExterno && !linkValido(linkExterno))
         throw new Error("Link do site inválido. Use um endereço que comece por https://");
-      const linkPagamento = form.checkout_url.trim() || null;
+      const linkPagamento = features.checkout ? form.checkout_url.trim() || null : (editing?.checkout_url ?? null);
       if (linkPagamento && !linkValido(linkPagamento))
         throw new Error("Link de pagamento inválido. Use um endereço que comece por https://");
-      const videoUrl = form.youtube_url.trim() || null;
+      const videoUrl = features.video ? form.youtube_url.trim() || null : (editing?.youtube_url ?? null);
       if (videoUrl && !youtubeId(videoUrl))
         throw new Error("Link do YouTube inválido. Copie o endereço do vídeo no YouTube.");
       const payload = {
         store_id: store.id,
         name: nome,
         description: descricao || null,
-        price_kz: Number(form.price_kz) || 0,
-        promo_price_kz: form.promo_price_kz ? Number(form.promo_price_kz) : null,
-        stock: Number(form.stock) || 0,
+        price_kz: preco,
+        promo_price_kz: promo,
+        stock: estoque,
         is_active: form.is_active,
         image_url: imageUrl,
         category: form.category.trim() || null,
@@ -251,7 +280,12 @@ function Produtos() {
       setDialogOpen(false);
       qc.invalidateQueries({ queryKey: ["produtos", store.id] });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Falha ao guardar");
+      const msg = err instanceof Error ? err.message : (err as { message?: string })?.message ?? "Falha ao salvar";
+      toast.error(
+        msg.includes("LIMITE_PRODUTOS")
+          ? "Você atingiu o limite de produtos do seu plano. Faça upgrade para adicionar mais."
+          : msg,
+      );
     } finally {
       setBusy(false);
     }
@@ -286,12 +320,15 @@ function Produtos() {
           <h1 className="text-xl font-bold sm:text-2xl">Produtos</h1>
           <p className="text-sm text-muted-foreground">
             {listaFiltrada.length} de {produtos?.length ?? 0} produtos
+            {limite !== null && ` · limite do plano: ${limite}`}
           </p>
         </div>
         <Button variant="hero" onClick={openNew} className="shrink-0">
           <Plus /> Novo produto
         </Button>
       </div>
+
+      {noLimite && <UpgradeNotice text={`Você chegou ao limite de ${limite} produtos do plano ${PLAN_LABEL[plan]}.`} />}
 
       <div className="surface flex flex-wrap items-center gap-2 p-3">
         <div className="relative min-w-[180px] flex-1">
@@ -513,8 +550,10 @@ function Produtos() {
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="p-checkout">Link de pagamento (opcional)</Label>
+              {!features.checkout && <UpgradeNotice text="Botão de pagamento externo disponível nos planos Mensal e Anual." />}
               <Input
                 id="p-checkout"
+                disabled={!features.checkout}
                 type="url"
                 inputMode="url"
                 placeholder="https://…"
@@ -527,8 +566,10 @@ function Produtos() {
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="p-video">Vídeo do YouTube (opcional)</Label>
+              {!features.video && <UpgradeNotice text="Vídeo do YouTube disponível nos planos Mensal e Anual." />}
               <Input
                 id="p-video"
+                disabled={!features.video}
                 type="url"
                 inputMode="url"
                 placeholder="https://www.youtube.com/watch?v=…"
