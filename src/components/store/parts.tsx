@@ -62,7 +62,7 @@ export function SfButton({
       {...rest}
       style={{ backgroundColor: "var(--sf-button)", ...style }}
       className={cn(
-        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white transition-transform duration-150 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white transition-transform duration-150 hover:brightness-110 ative:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
     >
@@ -242,10 +242,10 @@ export function SortSelect({ ctx, className }: { ctx: StorefrontCtx; className?:
 
 export function CategoryChips({ ctx, className }: { ctx: StorefrontCtx; className?: string }) {
   if (!ctx.theme.categories.show || ctx.categories.length === 0) return null;
-  const chip = (active: boolean) =>
+  const chip = (ative: boolean) =>
     cn(
       "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
-      active ? "text-white" : "opacity-80 hover:opacity-100",
+      ative ? "text-white" : "opacity-80 hover:opacity-100",
     );
   return (
     <div
@@ -551,7 +551,7 @@ export function StoreFooter({ ctx }: { ctx: StorefrontCtx }) {
         <p className="mt-3">
           Loja criada com{" "}
           <Link to="/" className="font-semibold underline">
-            VendaZap Angola
+            VendaZap Brasil
           </Link>
         </p>
       </footer>

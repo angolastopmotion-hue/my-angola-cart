@@ -164,11 +164,11 @@ function Personalizar() {
       toast.error(error.message);
       return;
     }
-    toast.success(modo === "draft" ? "Rascunho guardado. A loja pública não mudou." : "Alterações publicadas na sua loja!");
+    toast.success(modo === "draft" ? "Rascunho salvo. A loja pública não mudou." : "Alterações publicadas na sua loja!");
     qc.invalidateQueries({ queryKey: ["minha-loja"] });
   }
 
-  if (isLoading) return <p className="py-16 text-center text-muted-foreground">A carregar…</p>;
+  if (isLoading) return <p className="py-16 text-center text-muted-foreground">carregando…</p>;
 
   if (!store) {
     return (
@@ -434,7 +434,7 @@ function Personalizar() {
                 rows={2}
                 value={theme.whatsapp.message}
                 onChange={(e) => patch({ whatsapp: { message: e.target.value } })}
-                placeholder="Olá! Vi a sua loja e gostava de encomendar…"
+                placeholder="Olá! Vi a sua loja e gostaria de comprar…"
               />
             </Campo>
             <Campo label="Texto do botão">

@@ -170,10 +170,10 @@ function MinhaLoja() {
         const { error } = await supabase.from("stores").insert({ ...payload, owner_id: user.id });
         if (error) throw error;
       }
-      toast.success("Loja guardada.");
+      toast.success("Loja salva.");
       qc.invalidateQueries({ queryKey: ["minha-loja"] });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Falha ao guardar";
+      const msg = err instanceof Error ? err.message : "Falha ao salvar";
       toast.error(msg.includes("duplicate") ? "Este link já está a ser usado por outra loja." : msg);
     } finally {
       setBusy(false);
@@ -183,7 +183,7 @@ function MinhaLoja() {
   const lojaUrl = store ? `${window.location.origin}/loja/${store.slug}` : null;
 
   if (isLoading) {
-    return <p className="py-16 text-center text-muted-foreground">A carregar…</p>;
+    return <p className="py-16 text-center text-muted-foreground">carregando…</p>;
   }
 
   return (
@@ -291,7 +291,7 @@ function MinhaLoja() {
                     aria-busy={uploading}
                     onClick={() => fileRef.current?.click()}
                   >
-                    <ImagePlus /> {uploading ? "A carregar…" : "Carregar logo"}
+                    <ImagePlus /> {uploading ? "carregando…" : "Carregar logo"}
                   </Button>
                   {form.logo_url && (
                     <Button
@@ -351,7 +351,7 @@ function MinhaLoja() {
           </div>
           <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
             <Label htmlFor="l-ativa" className="cursor-pointer">
-              Loja activa (visível ao público)
+              Loja ativa (visível ao público)
             </Label>
             <Switch
               id="l-ativa"
@@ -514,7 +514,7 @@ function MinhaLoja() {
         </div>
 
         <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy} aria-busy={busy}>
-          {busy ? "A guardar…" : store ? "Guardar alterações" : "Criar loja"}
+          {busy ? "salvando…" : store ? "Salvar alterações" : "Criar loja"}
         </Button>
       </form>
     </div>

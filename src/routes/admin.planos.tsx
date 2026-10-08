@@ -79,26 +79,26 @@ function PlanCard({ plan }: { plan: Plan }) {
     }).eq("id", plan.id);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Plano guardado.");
+    toast.success("Plano salvo.");
     qc.invalidateQueries({ queryKey: ["admin-planos"] });
   }
 
   return (
-    <form onSubmit={guardar} className="surface grid gap-3 p-4">
+    <form onSubmit={salvar} className="surface grid gap-3 p-4">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold uppercase text-muted-foreground">{plan.code}</span>
-        <label className="flex items-center gap-2 text-xs">Activo <Switch checked={f.is_active} onCheckedChange={(v) => setF({ ...f, is_active: v })} /></label>
+        <label className="flex items-center gap-2 text-xs">Ativo <Switch checked={f.is_active} onCheckedChange={(v) => setF({ ...f, is_active: v })} /></label>
       </div>
       <div className="grid gap-1.5"><Label>Nome</Label><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
       <div className="grid grid-cols-2 gap-2">
-        <div className="grid gap-1.5"><Label>Preço (Kz)</Label><Input inputMode="decimal" value={f.price_kz} onChange={(e) => setF({ ...f, price_kz: e.target.value })} /></div>
+        <div className="grid gap-1.5"><Label>Preço (R$)</Label><Input inputMode="decimal" value={f.price_kz} onChange={(e) => setF({ ...f, price_kz: e.target.value })} /></div>
         <div className="grid gap-1.5"><Label>Período</Label><Input value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })} /></div>
         <div className="grid gap-1.5"><Label>Máx. produtos</Label><Input inputMode="numeric" placeholder="Ilimitado" value={f.max_products} onChange={(e) => setF({ ...f, max_products: e.target.value })} /></div>
         <div className="grid gap-1.5"><Label>Máx. pedidos/mês</Label><Input inputMode="numeric" placeholder="Ilimitado" value={f.max_orders} onChange={(e) => setF({ ...f, max_orders: e.target.value })} /></div>
         <div className="grid gap-1.5"><Label>Dias de teste</Label><Input inputMode="numeric" value={f.trial_days} onChange={(e) => setF({ ...f, trial_days: e.target.value })} /></div>
       </div>
       <div className="grid gap-1.5"><Label>Recursos (um por linha)</Label><Textarea rows={4} value={f.features} onChange={(e) => setF({ ...f, features: e.target.value })} /></div>
-      <Button type="submit" variant="hero" disabled={busy}>{busy ? "A guardar…" : "Guardar plano"}</Button>
+      <Button type="submit" variant="hero" disabled={busy}>{busy ? "salvando…" : "Salvar plano"}</Button>
     </form>
   );
 }

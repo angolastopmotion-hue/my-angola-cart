@@ -63,7 +63,7 @@ function Clientes() {
               <div>
                 <p className="font-semibold">{c.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {c.phone} · cliente desde {new Date(c.created_at).toLocaleDateString("pt-AO")}
+                  {c.phone} · cliente desde {new Date(c.created_at).toLocaleDateString("pt-BR")}
                 </p>
               </div>
               <div className="flex items-center gap-4">

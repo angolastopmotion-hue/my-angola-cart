@@ -17,15 +17,15 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Entrar ou criar conta — VendaZap Angola" },
+      { title: "Entrar ou criar conta — VendaZap Brasil" },
       {
         name: "description",
-        content: "Aceda ao painel da sua loja VendaZap Angola ou crie uma conta nova.",
+        content: "Acesse ao painel da sua loja VendaZap Brasil ou crie uma conta nova.",
       },
-      { property: "og:title", content: "Entrar ou criar conta — VendaZap Angola" },
+      { property: "og:title", content: "Entrar ou criar conta — VendaZap Brasil" },
       {
         property: "og:description",
-        content: "Aceda ao painel da sua loja VendaZap Angola ou crie uma conta nova.",
+        content: "Acesse ao painel da sua loja VendaZap Brasil ou crie uma conta nova.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -80,7 +80,7 @@ function AuthPage() {
       return;
     }
     if (!recuperar && password.length < 6) {
-      falhar("A palavra-passe deve ter pelo menos 6 caracteres.");
+      falhar("A senha deve ter pelo menos 6 caracteres.");
       return;
     }
     setBusy(true);
@@ -97,7 +97,7 @@ function AuthPage() {
 
       if (isSignup) {
         if (!forca.ok) {
-          falhar("Palavra-passe fraca: use pelo menos 8 caracteres com letras e números.");
+          falhar("Senha fraca: use pelo menos 8 caracteres com letras e números.");
           return;
         }
         const { data, error } = await supabase.auth.signUp({
@@ -184,7 +184,7 @@ function AuthPage() {
               <h1 className="mt-4 text-2xl font-bold">Confirme o seu email</h1>
               <p className="mt-2 text-sm text-muted-foreground">
                 Enviámos um link para <span className="font-semibold">{confirmarEmail}</span>.
-                Abra-o para activar a conta e depois entre.
+                Abra-o para ativar a conta e depois entre.
               </p>
               <div className="mt-6 grid gap-2">
                 <Button
@@ -194,7 +194,7 @@ function AuthPage() {
                   aria-busy={busy}
                 >
                   {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
-                  {busy ? "A reenviar…" : "Reenviar email"}
+                  {busy ? "reenviando…" : "Reenviar email"}
                 </Button>
                 <Button
                   variant="hero"
@@ -211,14 +211,14 @@ function AuthPage() {
             <>
               <h1 className="text-2xl font-bold">
                 {recuperar
-                  ? "Recuperar palavra-passe"
+                  ? "Recuperar senha"
                   : isSignup
                     ? "Crie a sua loja"
                     : "Bem-vindo de volta"}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 {recuperar
-                  ? "Escreva o seu email e enviamos um link para definir uma nova palavra-passe."
+                  ? "Escreva o seu email e enviamos um link para definir uma nova senha."
                   : isSignup
                     ? "Em minutos fica com catálogo, pedidos e clientes organizados."
                     : "Entre para gerir a sua loja, pedidos e clientes."}
@@ -268,7 +268,7 @@ function AuthPage() {
 
                 {!recuperar && (
                   <div className="grid gap-1.5">
-                    <Label htmlFor="password">Palavra-passe</Label>
+                    <Label htmlFor="password">Senha</Label>
                     <Input
                       id="password"
                       type="password"
@@ -276,7 +276,7 @@ function AuthPage() {
                       minLength={isSignup ? 8 : 6}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder={isSignup ? "Mínimo 8 caracteres" : "A sua palavra-passe"}
+                      placeholder={isSignup ? "Mínimo 8 caracteres" : "A sua senha"}
                       autoComplete={isSignup ? "new-password" : "current-password"}
                     />
                     {isSignup && password && (
@@ -292,7 +292,7 @@ function AuthPage() {
                           ))}
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          Força: {forca.label} — evite palavras-passe comuns.
+                          Força: {forca.label} — evite senhas comuns.
                         </p>
                       </div>
                     )}
@@ -302,7 +302,7 @@ function AuthPage() {
                         onClick={() => setRecuperar(true)}
                         className="justify-self-end text-xs font-semibold text-primary"
                       >
-                        Esqueci a palavra-passe
+                        Esqueci a senha
                       </button>
                     )}
                   </div>
@@ -331,7 +331,7 @@ function AuthPage() {
                       ? "A enviar link…"
                       : isSignup
                         ? "A criar conta…"
-                        : "A entrar…"
+                        : "entrando…"
                     : recuperar
                       ? "Enviar link"
                       : isSignup
@@ -367,7 +367,7 @@ function AuthPage() {
 
           <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
             <MessageCircle className="size-3.5 text-whatsapp" />
-            Os pedidos chegam directamente ao seu WhatsApp.
+            Os pedidos chegam diretamente ao seu WhatsApp.
           </p>
         </div>
       </div>

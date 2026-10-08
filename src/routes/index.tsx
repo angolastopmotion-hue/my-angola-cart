@@ -15,17 +15,17 @@ import heroImage from "@/assets/hero-vendazap.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "VendaZap Angola — Venda organizada pelo WhatsApp" },
+      { title: "VendaZap Brasil — Venda organizada pelo WhatsApp" },
       {
         name: "description",
         content:
-          "Catálogo em Kz, pedidos, clientes e entregas num só lugar. Crie o link da sua loja e receba pedidos directamente no WhatsApp.",
+          "Catálogo em R$, pedidos, clientes e entregas num só lugar. Crie o link da sua loja e receba pedidos diretamente no WhatsApp.",
       },
-      { property: "og:title", content: "VendaZap Angola — Venda organizada pelo WhatsApp" },
+      { property: "og:title", content: "VendaZap Brasil — Venda organizada pelo WhatsApp" },
       {
         property: "og:description",
         content:
-          "Catálogo em Kz, pedidos, clientes e entregas num só lugar. O cliente escolhe, envia e o pedido chega ao seu WhatsApp.",
+          "Catálogo em R$, pedidos, clientes e entregas num só lugar. O cliente escolhe, envia e o pedido chega ao seu WhatsApp.",
       },
     ],
   }),
@@ -36,7 +36,7 @@ const steps = [
   {
     icon: Package,
     title: "Minha Loja",
-    text: "Produtos com preço em Kz, estoque, fotos e promoções — sempre actualizados.",
+    text: "Produtos com preço em R$, estoque, fotos e promoções — sempre atualizados.",
   },
   {
     icon: ClipboardList,
@@ -107,7 +107,7 @@ function Landing() {
                 <span className="text-gradient-hero">Agora venda organizado.</span>
               </h1>
               <p className="mt-5 max-w-lg text-base text-muted-foreground sm:text-lg">
-                Catálogo, preços em Kz, estoque, pedidos, clientes e entregas deixam de andar
+                Catálogo, preços em R$, estoque, pedidos, clientes e entregas deixam de andar
                 espalhados pelas conversas. O cliente escolhe no seu link e o pedido cai no seu
                 WhatsApp — pronto para confirmar.
               </p>
@@ -124,7 +124,7 @@ function Landing() {
               <ul className="mt-7 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
                 {[
                   "Preços em Kwanza",
-                  "Pedido directo no WhatsApp",
+                  "Pedido direto no WhatsApp",
                   "Estoque e promoções",
                   "Histórico de clientes",
                 ].map((item) => (
@@ -161,7 +161,7 @@ function Landing() {
         <section className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="text-2xl font-bold sm:text-3xl">Tudo no mesmo lugar</h2>
           <p className="mt-2 max-w-xl text-muted-foreground">
-            Quatro áreas simples que substituem cadernos, capturas de ecrã e mensagens perdidas.
+            Quatro áreas simples que substituem cadernos, capturas de tela e mensagens perdidas.
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s) => (
@@ -204,7 +204,7 @@ function Landing() {
 
       <footer className="border-t border-border py-8">
         <div className="mx-auto max-w-6xl px-4 text-sm text-muted-foreground">
-          VendaZap Angola · vendas pelo WhatsApp, sem confusão.
+          VendaZap Brasil · vendas pelo WhatsApp, sem confusão.
         </div>
       </footer>
     </div>

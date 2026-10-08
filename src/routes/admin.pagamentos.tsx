@@ -50,7 +50,7 @@ function AdminPagamentos() {
       else toast.success("Assinatura ativada automaticamente.");
     }
     if (error) { toast.error(error.message); return; }
-    toast.success("Pagamento actualizado.");
+    toast.success("Pagamento atualizado.");
     qc.invalidateQueries({ queryKey: ["admin-pagamentos"] });
     qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
   }

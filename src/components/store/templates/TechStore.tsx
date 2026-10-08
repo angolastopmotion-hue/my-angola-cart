@@ -32,7 +32,7 @@ export default function TechStore({ ctx }: { ctx: StorefrontCtx }) {
           <CartButton ctx={ctx} className="!text-white" style={{ backgroundColor: "rgba(255,255,255,.18)" }} />
         </div>
         <div className="mx-auto flex max-w-6xl gap-2 px-4 pb-3">
-          <SearchField ctx={ctx} placeholder="Procurar telemóvel, PC, acessório…" />
+          <SearchField ctx={ctx} placeholder="Procurar celular, PC, acessório…" />
           <SortSelect ctx={ctx} className="hidden sm:block" />
         </div>
       </header>
@@ -63,7 +63,7 @@ export default function TechStore({ ctx }: { ctx: StorefrontCtx }) {
               {theme.banner.title || "Equipamento novo, preço justo"}
             </h2>
             <p className="mt-2 max-w-md text-sm opacity-90">
-              {theme.banner.subtitle || store.description || "Telemóveis, computadores e acessórios com garantia."}
+              {theme.banner.subtitle || store.description || "Celulares, computadores e acessórios com garantia."}
             </p>
             <a href={theme.banner.ctaLink || ctx.whatsappLink} target="_blank" rel="noreferrer" className="mt-5 inline-block">
               <SfButton className="min-h-11" style={{ backgroundColor: "var(--sf-secondary)", color: "#0b1a26" }}>

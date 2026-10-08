@@ -276,7 +276,7 @@ function Produtos() {
         const { error } = await supabase.from("products").insert(payload);
         if (error) throw error;
       }
-      toast.success(editing ? "Produto actualizado." : "Produto criado.");
+      toast.success(editing ? "Produto atualizado." : "Produto criado.");
       setDialogOpen(false);
       qc.invalidateQueries({ queryKey: ["produtos", store.id] });
     } catch (err) {
@@ -361,7 +361,7 @@ function Produtos() {
             checked={apenasActivos}
             onChange={(e) => setApenasActivos(e.target.checked)}
           />
-          Só activos
+          Só ativos
         </label>
       </div>
 
@@ -375,7 +375,7 @@ function Produtos() {
                   <h3 className="line-clamp-2 text-sm font-semibold">{p.name}</h3>
                   {!p.is_active && (
                     <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                      inactivo
+                      inativo
                     </span>
                   )}
                 </div>
@@ -520,7 +520,7 @@ function Produtos() {
               <Input
                 id="p-categoria"
                 list="lista-categorias"
-                placeholder="Ex.: Bebidas, Roupa, Telemóveis"
+                placeholder="Ex.: Bebidas, Roupa, Celulares"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
               />
@@ -654,7 +654,7 @@ function Produtos() {
             </div>
             <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
               <Label htmlFor="p-ativo" className="cursor-pointer">
-                Activo na loja
+                Ativo na loja
               </Label>
               <Switch
                 id="p-ativo"
@@ -664,7 +664,7 @@ function Produtos() {
             </div>
             <Button type="submit" variant="hero" disabled={busy} aria-busy={busy}>
               {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
-              {busy ? "A guardar…" : "Guardar"}
+              {busy ? "salvando…" : "Salvar"}
             </Button>
           </form>
         </DialogContent>

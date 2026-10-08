@@ -36,7 +36,7 @@ function AdminLojas() {
   async function toggle(id: string, v: boolean) {
     const { error } = await supabase.from("stores").update({ is_active: v }).eq("id", id);
     if (error) { toast.error(error.message); return; }
-    toast.success(v ? "Loja activada." : "Loja desactivada.");
+    toast.success(v ? "Loja ativada." : "Loja desativada.");
     qc.invalidateQueries({ queryKey: ["admin-lojas"] });
   }
 
@@ -45,7 +45,7 @@ function AdminLojas() {
       <PageTitle title="Lojas" subtitle={`${data?.length ?? 0} lojas criadas`}>
         <Input className="w-full sm:w-72" placeholder="Pesquisar loja, cidade ou estado" value={q} onChange={(e) => setQ(e.target.value)} />
       </PageTitle>
-      <Table head={["Loja", "WhatsApp", "Local", "Modelo", "Produtos", "Pedidos", "Criada", "Activa"]} empty={!lista.length}>
+      <Table head={["Loja", "WhatsApp", "Local", "Modelo", "Produtos", "Pedidos", "Criada", "Ativa"]} empty={!lista.length}>
         {lista.map((l) => (
           <tr key={l.id}>
             <td className="px-3 py-2.5">
@@ -58,7 +58,7 @@ function AdminLojas() {
             <td className="px-3 py-2.5">{l.produtos}</td>
             <td className="px-3 py-2.5">{l.pedidos}</td>
             <td className="px-3 py-2.5 text-muted-foreground">{fmtDate(l.created_at)}</td>
-            <td className="px-3 py-2.5"><Switch aria-label={`Activar ${l.name}`} checked={l.is_active} onCheckedChange={(v) => toggle(l.id, v)} /></td>
+            <td className="px-3 py-2.5"><Switch aria-label={`Ativar ${l.name}`} checked={l.is_active} onCheckedChange={(v) => toggle(l.id, v)} /></td>
           </tr>
         ))}
       </Table>

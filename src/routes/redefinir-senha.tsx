@@ -11,15 +11,15 @@ import { forcaSenha, traduzErroAuth } from "@/lib/authErrors";
 export const Route = createFileRoute("/redefinir-senha")({
   head: () => ({
     meta: [
-      { title: "Redefinir palavra-passe — VendaZap Angola" },
+      { title: "Redefinir senha — VendaZap Brasil" },
       {
         name: "description",
-        content: "Defina uma nova palavra-passe para a sua conta VendaZap Angola.",
+        content: "Defina uma nova senha para a sua conta VendaZap Brasil.",
       },
-      { property: "og:title", content: "Redefinir palavra-passe — VendaZap Angola" },
+      { property: "og:title", content: "Redefinir senha — VendaZap Brasil" },
       {
         property: "og:description",
-        content: "Defina uma nova palavra-passe para aceder ao painel da sua loja.",
+        content: "Defina uma nova senha para aceder ao painel da sua loja.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -50,18 +50,18 @@ function ResetPage() {
     e.preventDefault();
     if (busy) return;
     if (password !== confirmar) {
-      toast.error("As palavras-passe não coincidem.");
+      toast.error("As senhas não coincidem.");
       return;
     }
     if (!forca.ok) {
-      toast.error("Escolha uma palavra-passe mais forte (8+ caracteres, com números).");
+      toast.error("Escolha uma senha mais forte (8+ caracteres, com números).");
       return;
     }
     setBusy(true);
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      toast.success("Palavra-passe actualizada!");
+      toast.success("Senha atualizada!");
       navigate({ to: "/painel", replace: true });
     } catch (err) {
       toast.error(traduzErroAuth(err));
@@ -73,7 +73,7 @@ function ResetPage() {
   return (
     <div className="grid min-h-screen place-items-center bg-background px-4">
       <div className="surface w-full max-w-md p-6 sm:p-8">
-        <h1 className="text-2xl font-bold">Nova palavra-passe</h1>
+        <h1 className="text-2xl font-bold">Nova senha</h1>
         {!pronto ? (
           <p className="mt-3 text-sm text-muted-foreground">
             Abra esta página através do link enviado para o seu email. Se o link expirou,{" "}
@@ -85,7 +85,7 @@ function ResetPage() {
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 grid gap-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="pw">Nova palavra-passe</Label>
+              <Label htmlFor="pw">Nova senha</Label>
               <Input
                 id="pw"
                 type="password"
@@ -100,7 +100,7 @@ function ResetPage() {
               )}
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="pw2">Confirmar palavra-passe</Label>
+              <Label htmlFor="pw2">Confirmar senha</Label>
               <Input
                 id="pw2"
                 type="password"
@@ -112,7 +112,7 @@ function ResetPage() {
             </div>
             <Button type="submit" variant="hero" size="lg" disabled={busy} aria-busy={busy}>
               {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
-              {busy ? "A guardar…" : "Guardar palavra-passe"}
+              {busy ? "salvando…" : "Salvar senha"}
             </Button>
           </form>
         )}

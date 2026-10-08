@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/useAuth";
 
-/** Verifica no backend se a conta actual é administradora da plataforma. */
+/** Verifica no backend se a conta atual é administradora da plataforma. */
 export async function checkIsAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc("is_admin");
   if (error) return false;
@@ -20,10 +20,10 @@ export function useIsAdmin() {
   return { isAdmin: q.data === true, loading: loading || (!!user && q.isLoading) };
 }
 
-/** Lista de templates desactivados pela administração da plataforma. */
+/** Lista de templates desativados pela administração da plataforma. */
 export function useDisabledTemplates() {
   return useQuery({
-    queryKey: ["templates-desactivados"],
+    queryKey: ["templates-desativados"],
     staleTime: 1000 * 60 * 5,
     queryFn: async () => {
       const { data, error } = await supabase

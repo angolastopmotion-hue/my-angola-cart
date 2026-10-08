@@ -34,8 +34,8 @@ function TemplatesPage() {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [device, setDevice] = useState<DeviceKey>("desktop");
   const [applying, setApplying] = useState<string | null>(null);
-  const { data: desactivados = [] } = useDisabledTemplates();
-  const disponiveis = TEMPLATES.filter((t) => !desactivados.includes(t.id) || t.id === store?.template);
+  const { data: desativados = [] } = useDisabledTemplates();
+  const disponiveis = TEMPLATES.filter((t) => !desativados.includes(t.id) || t.id === store?.template);
 
   const { data: produtos } = useQuery({
     queryKey: ["produtos-preview", store?.id],
@@ -74,7 +74,7 @@ function TemplatesPage() {
     qc.invalidateQueries({ queryKey: ["minha-loja"] });
   }
 
-  if (isLoading) return <p className="py-16 text-center text-muted-foreground">A carregar…</p>;
+  if (isLoading) return <p className="py-16 text-center text-muted-foreground">carregando…</p>;
 
   if (!store) {
     return (
@@ -87,7 +87,7 @@ function TemplatesPage() {
     );
   }
 
-  const activo = store.template ?? DEFAULT_TEMPLATE_ID;
+  const ativo = store.template ?? DEFAULT_TEMPLATE_ID;
   const previewMeta = previewId ? getTemplate(previewId) : null;
 
   return (
@@ -105,7 +105,7 @@ function TemplatesPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {disponiveis.map((t) => {
-          const isActive = t.id === activo;
+          const isActive = t.id === ativo;
           const bloqueado = !templateAllowed(features, t.id);
           const cores = mergeTheme(t.defaults).colors;
           return (
@@ -186,7 +186,7 @@ function TemplatesPage() {
                 );
               })}
             </div>
-            {previewId && previewId !== activo && (
+            {previewId && previewId !== ativo && (
               <Button variant="hero" size="sm" disabled={!templateAllowed(features, previewId)} onClick={() => aplicar(previewId)}>
                 Usar este modelo
               </Button>
