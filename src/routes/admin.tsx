@@ -28,8 +28,8 @@ export const Route = createFileRoute("/admin")({
   component: AdminLayout,
   head: () => ({
     meta: [
-      { title: "Administração — VendaZap Angola" },
-      { name: "description", content: "Painel de administração da plataforma VendaZap Angola." },
+      { title: "Administração — VendaZap Brasil" },
+      { name: "description", content: "Painel de administração da plataforma VendaZap Brasil." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -69,7 +69,7 @@ function AdminLayout() {
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();
-    toast.success("Sessão terminada.");
+    toast.success("Você saiu da conta.");
     navigate({ to: "/", replace: true });
   }
 

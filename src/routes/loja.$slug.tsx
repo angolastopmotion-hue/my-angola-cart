@@ -11,8 +11,8 @@ export const Route = createFileRoute("/loja/$slug")({
   component: LojaPublica,
   head: ({ params }) => {
     const nome = params.slug.replace(/-/g, " ");
-    const titulo = `Loja ${nome} — encomende pelo WhatsApp`;
-    const desc = `Veja o catálogo, os preços em Kz e faça o seu pedido pelo WhatsApp na loja ${nome}.`;
+    const titulo = `Loja ${nome} — compre pelo WhatsApp`;
+    const desc = `Veja o catálogo, os preços em R$ e faça o seu pedido pelo WhatsApp na loja ${nome}.`;
     return {
       meta: [
         { title: titulo },
@@ -83,7 +83,7 @@ function LojaPublica() {
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
         <h1 className="text-2xl font-bold">Loja não encontrada</h1>
         <p className="text-sm text-muted-foreground">
-          Esta loja não existe ou está temporariamente inactiva.
+          Esta loja não existe ou está temporariamente inativa.
         </p>
         <Button asChild variant="hero">
           <Link to="/">Criar a minha loja no VendaZap</Link>

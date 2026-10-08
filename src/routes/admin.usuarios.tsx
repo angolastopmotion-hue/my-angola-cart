@@ -61,7 +61,7 @@ function AdminUsuarios() {
     }
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success(`Conta ${status === "ativo" ? "activada" : status === "suspenso" ? "suspensa" : "cancelada"}.`);
+    toast.success(`Conta ${status === "ativo" ? "ativada" : status === "suspenso" ? "suspensa" : "cancelada"}.`);
     setSel({ ...user, status });
     qc.invalidateQueries({ queryKey: ["admin-usuarios"] });
   }
@@ -71,7 +71,7 @@ function AdminUsuarios() {
       <PageTitle title="Usuários" subtitle={`${data?.users.length ?? 0} contas registadas`}>
         <Input className="w-full sm:w-72" placeholder="Pesquisar nome, email ou telefone" value={q} onChange={(e) => setQ(e.target.value)} />
       </PageTitle>
-      <Table head={["Nome", "Email", "Plano", "Estado", "Registo", ""]} empty={!lista.length}>
+      <Table head={["Nome", "Email", "Plano", "Estado", "Cadastro", ""]} empty={!lista.length}>
         {lista.map((u) => {
           const s = subOf(u.id);
           return (
@@ -102,10 +102,10 @@ function AdminUsuarios() {
                 <dt className="text-muted-foreground">Estado</dt><dd><StatusBadge status={sel.status} /></dd>
                 <dt className="text-muted-foreground">Plano</dt><dd>{subOf(sel.id)?.plan_code ?? "gratis"} · {subOf(sel.id)?.status ?? "gratis"}</dd>
                 <dt className="text-muted-foreground">Loja</dt><dd>{storeOf(sel.id) ? `${storeOf(sel.id)!.name} (/loja/${storeOf(sel.id)!.slug})` : "Sem loja"}</dd>
-                <dt className="text-muted-foreground">Registo</dt><dd>{fmtDate(sel.created_at)}</dd>
+                <dt className="text-muted-foreground">Cadastro</dt><dd>{fmtDate(sel.created_at)}</dd>
               </dl>
               <div className="grid grid-cols-3 gap-2">
-                <Button size="sm" variant="outline" disabled={busy || sel.status === "ativo"} onClick={() => mudarEstado(sel, "ativo")}>Activar</Button>
+                <Button size="sm" variant="outline" disabled={busy || sel.status === "ativo"} onClick={() => mudarEstado(sel, "ativo")}>Ativar</Button>
                 <Button size="sm" variant="outline" disabled={busy || sel.status === "suspenso"} onClick={() => mudarEstado(sel, "suspenso")}>Suspender</Button>
                 <Button size="sm" variant="destructive" disabled={busy || sel.status === "cancelado"} onClick={() => mudarEstado(sel, "cancelado")}>Cancelar</Button>
               </div>

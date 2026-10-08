@@ -14,7 +14,7 @@ export const BRAZIL_STATE_NAMES: Record<string, string> = {
   SP: "São Paulo", SE: "Sergipe", TO: "Tocantins",
 };
 
-/** Data/hora actual em Brasília (UTC-3, sem horário de verão). */
+/** Data/hora atual em Brasília (UTC-3, sem horário de verão). */
 export function brasiliaNow(now: Date = new Date()): Date {
   return new Date(now.getTime() + (now.getTimezoneOffset() - 180) * 60_000);
 }
@@ -112,7 +112,7 @@ export function mapEmbedUrl(loc: StoreLocation): string | null {
   return null;
 }
 
-/** Link para abrir direcções na aplicação de mapas do telefone. */
+/** Link para abrir direções na aplicação de mapas do telefone. */
 export function directionsUrl(loc: StoreLocation): string | null {
   if (loc.map_url && /^https?:\/\//i.test(loc.map_url.trim())) return loc.map_url.trim();
   const lat = loc.latitude != null ? Number(loc.latitude) : null;

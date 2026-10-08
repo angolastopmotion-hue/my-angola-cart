@@ -17,7 +17,7 @@ const ESTADOS = ["pendente", "pago", "falhado", "reembolsado"];
 
 function AdminPagamentos() {
   const qc = useQueryClient();
-  const [novo, setNovo] = useState({ user_id: "", plan_code: "pro", amount_kz: "", method: "transferencia", reference: "" });
+  const [novo, setNovo] = useState({ user_id: "", plan_code: "mensal", amount_kz: "", method: "pix", reference: "" });
   const [busy, setBusy] = useState(false);
   const { data } = useQuery({
     queryKey: ["admin-pagamentos"],
@@ -34,9 +34,23 @@ function AdminPagamentos() {
   const user = (id: string) => data?.users.find((u) => u.id === id);
 
   async function setEstado(id: string, status: string) {
+    const pg = data?.pays.find((x) => x.id === id);
     const { error } = await supabase.from("payments").update({ status, paid_at: status === "pago" ? new Date().toISOString() : null }).eq("id", id);
+    if (!error && status === "pago" && pg?.plan_code && ["semanal", "mensal", "anual"].includes(pg.plan_code)) {
+      const fim = new Date();
+      if (pg.plan_code === "semanal") fim.setDate(fim.getDate() + 7);
+      else if (pg.plan_code === "mensal") fim.setMonth(fim.getMonth() + 1);
+      else fim.setFullYear(fim.getFullYear() + 1);
+      const patch = { plan_code: pg.plan_code, status: "ativa", current_period_end: fim.toISOString() };
+      const { data: existe } = await supabase.from("subscriptions").select("id").eq("user_id", pg.user_id).maybeSingle();
+      const r = existe
+        ? await supabase.from("subscriptions").update(patch).eq("id", existe.id)
+        : await supabase.from("subscriptions").insert({ user_id: pg.user_id, ...patch });
+      if (r.error) toast.error("Pagamento confirmado, mas a assinatura não foi ativada: " + r.error.message);
+      else toast.success("Assinatura ativada automaticamente.");
+    }
     if (error) { toast.error(error.message); return; }
-    toast.success("Pagamento actualizado.");
+    toast.success("Pagamento atualizado.");
     qc.invalidateQueries({ queryKey: ["admin-pagamentos"] });
     qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
   }
@@ -83,12 +97,12 @@ function AdminPagamentos() {
           </select>
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor="pg-v">Valor (Kz)</Label>
+          <Label htmlFor="pg-v">Valor (R$)</Label>
           <Input id="pg-v" inputMode="decimal" value={novo.amount_kz} onChange={(e) => setNovo({ ...novo, amount_kz: e.target.value })} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="pg-r">Referência</Label>
-          <Input id="pg-r" placeholder="Multicaixa / IBAN" value={novo.reference} onChange={(e) => setNovo({ ...novo, reference: e.target.value })} />
+          <Input id="pg-r" placeholder="ID da transação PIX" value={novo.reference} onChange={(e) => setNovo({ ...novo, reference: e.target.value })} />
         </div>
         <Button type="submit" variant="hero" disabled={busy}>Registar</Button>
       </form>

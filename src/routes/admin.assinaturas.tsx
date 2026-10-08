@@ -30,18 +30,22 @@ function AdminAssinaturas() {
   async function update(id: string, patch: { status?: string; plan_code?: string }) {
     const extra: Record<string, string> = {};
     if (patch.status === "ativa") {
+      const sub = data?.subs.find((x) => x.id === id);
+      const code = patch.plan_code ?? sub?.plan_code;
       const d = new Date();
-      d.setMonth(d.getMonth() + 1);
+      if (code === "semanal") d.setDate(d.getDate() + 7);
+      else if (code === "anual") d.setFullYear(d.getFullYear() + 1);
+      else d.setMonth(d.getMonth() + 1);
       extra["current_period_end"] = d.toISOString();
     }
     if (patch.status === "trial") {
       const d = new Date();
-      d.setDate(d.getDate() + 14);
+      d.setDate(d.getDate() + 7);
       extra["trial_ends_at"] = d.toISOString();
     }
     const { error } = await supabase.from("subscriptions").update({ ...patch, ...extra }).eq("id", id);
     if (error) { toast.error(error.message); return; }
-    toast.success("Assinatura actualizada.");
+    toast.success("Assinatura atualizada.");
     qc.invalidateQueries({ queryKey: ["admin-assinaturas"] });
     qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
   }

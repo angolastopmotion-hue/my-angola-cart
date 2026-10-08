@@ -35,7 +35,7 @@ export function PlanCards({
   current,
   renderAction,
 }: {
-  current?: string;
+  current?: string | undefined;
   renderAction: (plan: PublicPlan) => React.ReactNode;
 }) {
   const { data: plans, isLoading, isError } = usePublicPlans();

@@ -8,6 +8,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
 import { useDisabledTemplates } from "@/lib/useAdmin";
+import { templateAllowed, useMyPlan } from "@/lib/plans";
+import { UpgradeNotice } from "@/components/UpgradeNotice";
+import { Crown } from "lucide-react";
 import { mergeTheme, type ThemePatch } from "@/lib/storeTheme";
 import { Storefront } from "@/components/store/Storefront";
 import { PreviewFrame } from "@/components/store/PreviewFrame";
@@ -19,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/painel/templates")({
 });
 
 const DEVICES = {
-  mobile: { label: "Telemóvel", width: 390, icon: Smartphone },
+  mobile: { label: "Celular", width: 390, icon: Smartphone },
   tablet: { label: "Tablet", width: 820, icon: Tablet },
   desktop: { label: "Computador", width: "100%" as const, icon: Monitor },
 };
@@ -31,8 +34,8 @@ function TemplatesPage() {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [device, setDevice] = useState<DeviceKey>("desktop");
   const [applying, setApplying] = useState<string | null>(null);
-  const { data: desactivados = [] } = useDisabledTemplates();
-  const disponiveis = TEMPLATES.filter((t) => !desactivados.includes(t.id) || t.id === store?.template);
+  const { data: desativados = [] } = useDisabledTemplates();
+  const disponiveis = TEMPLATES.filter((t) => !desativados.includes(t.id) || t.id === store?.template);
 
   const { data: produtos } = useQuery({
     queryKey: ["produtos-preview", store?.id],
@@ -49,8 +52,14 @@ function TemplatesPage() {
     },
   });
 
+  const { features } = useMyPlan();
+
   async function aplicar(id: string) {
     if (!store || applying) return;
+    if (!templateAllowed(features, id)) {
+      toast.error("Este modelo premium está disponível nos planos pagos.");
+      return;
+    }
     setApplying(id);
     const { error } = await supabase
       .from("stores")
@@ -65,7 +74,7 @@ function TemplatesPage() {
     qc.invalidateQueries({ queryKey: ["minha-loja"] });
   }
 
-  if (isLoading) return <p className="py-16 text-center text-muted-foreground">A carregar…</p>;
+  if (isLoading) return <p className="py-16 text-center text-muted-foreground">carregando…</p>;
 
   if (!store) {
     return (
@@ -78,7 +87,7 @@ function TemplatesPage() {
     );
   }
 
-  const activo = store.template ?? DEFAULT_TEMPLATE_ID;
+  const ativo = store.template ?? DEFAULT_TEMPLATE_ID;
   const previewMeta = previewId ? getTemplate(previewId) : null;
 
   return (
@@ -90,9 +99,14 @@ function TemplatesPage() {
         </p>
       </div>
 
+      {features.templates !== null && (
+        <UpgradeNotice text="No plano Grátis você usa 2 modelos. Assine para liberar os 10 modelos premium." />
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {disponiveis.map((t) => {
-          const isActive = t.id === activo;
+          const isActive = t.id === ativo;
+          const bloqueado = !templateAllowed(features, t.id);
           const cores = mergeTheme(t.defaults).colors;
           return (
             <article key={t.id} className="surface flex flex-col overflow-hidden">
@@ -114,7 +128,12 @@ function TemplatesPage() {
                 </div>
                 {isActive && (
                   <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-whatsapp px-2 py-0.5 text-[10px] font-bold text-whatsapp-foreground">
-                    <Check className="size-3" /> Activo
+                    <Check className="size-3" /> Em uso
+                  </span>
+                )}
+                {bloqueado && !isActive && (
+                  <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
+                    <Crown className="size-3" /> Premium
                   </span>
                 )}
               </div>
@@ -132,11 +151,11 @@ function TemplatesPage() {
                     variant={isActive ? "secondary" : "hero"}
                     size="sm"
                     className="flex-1"
-                    disabled={isActive || applying === t.id}
+                    disabled={isActive || bloqueado || applying === t.id}
                     onClick={() => aplicar(t.id)}
                   >
                     {applying === t.id && <Loader2 className="size-4 animate-spin" />}
-                    {isActive ? "Em uso" : "Usar este template"}
+                    {isActive ? "Em uso" : bloqueado ? "Premium" : "Usar este modelo"}
                   </Button>
                 </div>
               </div>
@@ -167,9 +186,9 @@ function TemplatesPage() {
                 );
               })}
             </div>
-            {previewId && previewId !== activo && (
-              <Button variant="hero" size="sm" onClick={() => aplicar(previewId)}>
-                Usar este template
+            {previewId && previewId !== ativo && (
+              <Button variant="hero" size="sm" disabled={!templateAllowed(features, previewId)} onClick={() => aplicar(previewId)}>
+                Usar este modelo
               </Button>
             )}
           </div>

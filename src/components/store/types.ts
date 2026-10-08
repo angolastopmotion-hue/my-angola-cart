@@ -40,7 +40,7 @@ export type StorefrontCtx = {
   store: StoreInfo;
   theme: StoreTheme;
   preview: boolean;
-  /** Todos os produtos activos da loja. */
+  /** Todos os produtos ativos da loja. */
   products: StoreProduct[];
   /** Produtos após pesquisa, categoria e ordenação. */
   catalog: StoreProduct[];

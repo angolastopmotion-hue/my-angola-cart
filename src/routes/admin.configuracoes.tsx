@@ -22,16 +22,20 @@ type Geral = {
   allowSignups: boolean;
   maintenanceMessage: string;
   paymentInstructions: string;
+  pixKey: string;
+  pixName: string;
 };
 
 const DEFAULTS: Geral = {
-  platformName: "VendaZap Angola",
+  platformName: "VendaZap Brasil",
   supportWhatsapp: "",
   supportEmail: "",
-  defaultTrialDays: 14,
+  defaultTrialDays: 7,
   allowSignups: true,
   maintenanceMessage: "",
   paymentInstructions: "",
+  pixKey: "",
+  pixName: "",
 };
 
 function AdminConfig() {
@@ -52,10 +56,21 @@ function AdminConfig() {
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.from("platform_settings").upsert({ key: "geral", value: f });
+    const { error } = await supabase.from("platform_settings").upsert([
+      { key: "geral", value: f },
+      {
+        key: "publico",
+        value: {
+          pixKey: f.pixKey.trim(),
+          pixName: f.pixName.trim(),
+          supportWhatsapp: f.supportWhatsapp.trim(),
+          paymentInstructions: f.paymentInstructions.trim(),
+        },
+      },
+    ]);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Configurações guardadas.");
+    toast.success("Configurações salvas.");
     qc.invalidateQueries({ queryKey: ["admin-config"] });
   }
 
@@ -68,14 +83,18 @@ function AdminConfig() {
           <div className="grid gap-1.5"><Label>WhatsApp de suporte</Label><Input value={f.supportWhatsapp} onChange={(e) => setF({ ...f, supportWhatsapp: e.target.value })} /></div>
           <div className="grid gap-1.5"><Label>Email de suporte</Label><Input type="email" value={f.supportEmail} onChange={(e) => setF({ ...f, supportEmail: e.target.value })} /></div>
         </div>
-        <div className="grid gap-1.5"><Label>Dias de teste por defeito</Label><Input inputMode="numeric" value={f.defaultTrialDays} onChange={(e) => setF({ ...f, defaultTrialDays: Number(e.target.value) || 0 })} /></div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-1.5"><Label>Chave PIX</Label><Input placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória" value={f.pixKey} onChange={(e) => setF({ ...f, pixKey: e.target.value })} /></div>
+          <div className="grid gap-1.5"><Label>Nome do recebedor PIX</Label><Input value={f.pixName} onChange={(e) => setF({ ...f, pixName: e.target.value })} /></div>
+        </div>
+        <div className="grid gap-1.5"><Label>Dias de teste padrão</Label><Input inputMode="numeric" value={f.defaultTrialDays} onChange={(e) => setF({ ...f, defaultTrialDays: Number(e.target.value) || 0 })} /></div>
         <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
-          <Label>Permitir novos registos</Label>
+          <Label>Permitir novos registros</Label>
           <Switch checked={f.allowSignups} onCheckedChange={(v) => setF({ ...f, allowSignups: v })} />
         </div>
-        <div className="grid gap-1.5"><Label>Instruções de pagamento (Multicaixa, IBAN…)</Label><Textarea rows={3} value={f.paymentInstructions} onChange={(e) => setF({ ...f, paymentInstructions: e.target.value })} /></div>
+        <div className="grid gap-1.5"><Label>Instruções de pagamento (PIX)</Label><Textarea rows={3} value={f.paymentInstructions} onChange={(e) => setF({ ...f, paymentInstructions: e.target.value })} /></div>
         <div className="grid gap-1.5"><Label>Aviso geral aos vendedores</Label><Textarea rows={2} value={f.maintenanceMessage} onChange={(e) => setF({ ...f, maintenanceMessage: e.target.value })} /></div>
-        <Button type="submit" variant="hero" disabled={busy}>{busy ? "A guardar…" : "Guardar configurações"}</Button>
+        <Button type="submit" variant="hero" disabled={busy}>{busy ? "salvando…" : "Salvar configurações"}</Button>
       </div>
     </form>
   );

@@ -81,7 +81,7 @@ export function Storefront({
   const whatsappNumber = theme.whatsapp.number.trim() || store.whatsapp;
   const whatsappLink = waLink(
     whatsappNumber,
-    theme.whatsapp.message.trim() || `Olá ${store.name}! Vi a sua loja e gostava de fazer um pedido.`,
+    theme.whatsapp.message.trim() || `Olá ${store.name}! Vi a sua loja e gostaria de fazer um pedido.`,
   );
 
   function addToCart(p: StoreProduct) {
@@ -123,7 +123,7 @@ export function Storefront({
       `Preço: ${formatKz(price)}`,
       `Total: ${formatKz(price)}`,
       "",
-      "Gostava de encomendar este produto.",
+      "Gostaria de comprar este produto.",
     ].join("\n");
     window.open(waLink(whatsappNumber, msg), "_blank");
   }
@@ -357,7 +357,7 @@ export function Storefront({
                   id="c-tel"
                   required
                   inputMode="tel"
-                  placeholder="Ex.: 923 456 789"
+                  placeholder="Ex.: (11) 98765-4321"
                   value={buyer.phone}
                   onChange={(e) => setBuyer({ ...buyer, phone: e.target.value })}
                 />
@@ -376,7 +376,7 @@ export function Storefront({
                 <Textarea id="c-nota" rows={2} value={buyer.notes} onChange={(e) => setBuyer({ ...buyer, notes: e.target.value })} />
               </div>
               <Button type="submit" variant="whatsapp" size="lg" disabled={sending} aria-busy={sending}>
-                {sending ? "A enviar…" : theme.whatsapp.buttonText || "Enviar pedido pelo WhatsApp"}
+                {sending ? "enviando…" : theme.whatsapp.buttonText || "Enviar pedido pelo WhatsApp"}
               </Button>
             </form>
           )}

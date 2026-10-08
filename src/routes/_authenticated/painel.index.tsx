@@ -49,7 +49,7 @@ function Resumo() {
   });
 
   if (isLoading) {
-    return <p className="py-16 text-center text-muted-foreground">A carregar…</p>;
+    return <p className="py-16 text-center text-muted-foreground">carregando…</p>;
   }
 
   if (!store) {

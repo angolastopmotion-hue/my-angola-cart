@@ -125,7 +125,7 @@ function Pedidos() {
                     #{o.order_number} · {o.customer_name}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {new Date(o.created_at).toLocaleString("pt-AO")} · {o.customer_phone}
+                    {new Date(o.created_at).toLocaleString("pt-BR")} · {o.customer_phone}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">

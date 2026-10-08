@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 
 /**
  * Renderiza a loja dentro de um iframe para que as regras responsivas
- * reajam à largura escolhida (telemóvel, tablet ou computador).
+ * reajam à largura escolhida (celular, tablet ou computador).
  */
 export function PreviewFrame({
   width,

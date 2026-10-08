@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { Package, ClipboardList, Users, Store as StoreIcon, ExternalLink, LogOut, LayoutDashboard, LayoutTemplate, Palette, ShieldCheck } from "lucide-react";
+import { Package, ClipboardList, Users, Store as StoreIcon, ExternalLink, LogOut, LayoutDashboard, LayoutTemplate, Palette, ShieldCheck, Crown } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,8 @@ type NavItem = {
     | "/painel/clientes"
     | "/painel/loja"
     | "/painel/templates"
-    | "/painel/personalizar";
+    | "/painel/personalizar"
+    | "/painel/assinatura";
   label: string;
   icon: typeof Package;
   end?: boolean;
@@ -35,6 +36,7 @@ const nav: NavItem[] = [
   { to: "/painel/loja", label: "Minha Loja", icon: StoreIcon },
   { to: "/painel/templates", label: "Templates", icon: LayoutTemplate },
   { to: "/painel/personalizar", label: "Personalizar", icon: Palette },
+  { to: "/painel/assinatura", label: "Assinatura", icon: Crown },
 ];
 
 function PainelLayout() {
@@ -60,7 +62,7 @@ function PainelLayout() {
       const { data: sub } = await supabase.from("subscriptions").select("id").eq("user_id", u.id).maybeSingle();
       if (!sub) {
         const fim = new Date();
-        fim.setDate(fim.getDate() + 14);
+        fim.setDate(fim.getDate() + 7);
         await supabase.from("subscriptions").insert({ user_id: u.id, plan_code: "trial", status: "trial", trial_ends_at: fim.toISOString() });
       }
       return { status: existente?.status ?? "ativo" };
@@ -71,7 +73,7 @@ function PainelLayout() {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
-    toast.success("Sessão terminada.");
+    toast.success("Você saiu da conta.");
     navigate({ to: "/", replace: true });
   }
 

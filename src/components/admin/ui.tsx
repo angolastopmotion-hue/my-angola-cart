@@ -61,12 +61,12 @@ export function Table({ head, children, empty }: { head: string[]; children: Rea
         </thead>
         <tbody className="divide-y divide-border">{children}</tbody>
       </table>
-      {empty && <p className="py-10 text-center text-sm text-muted-foreground">Sem registos.</p>}
+      {empty && <p className="py-10 text-center text-sm text-muted-foreground">Sem registros.</p>}
     </div>
   );
 }
 
 export function fmtDate(d: string | null | undefined) {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("pt-AO", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
 }

@@ -19,12 +19,12 @@ function AdminTemplates() {
     const { error } = await supabase.from("platform_templates").upsert({ template_id: id, is_active: active });
     if (error) { toast.error(error.message); return; }
     toast.success(active ? "Template disponível para os vendedores." : "Template escondido dos vendedores.");
-    qc.invalidateQueries({ queryKey: ["templates-desactivados"] });
+    qc.invalidateQueries({ queryKey: ["templates-desativados"] });
   }
 
   return (
     <div>
-      <PageTitle title="Templates" subtitle="Escolha que modelos os vendedores podem usar. Lojas que já usam um modelo desactivado continuam a funcionar." />
+      <PageTitle title="Templates" subtitle="Escolha que modelos os vendedores podem usar. Lojas que já usam um modelo desativado continuam a funcionar." />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {TEMPLATES.map((t) => {
           const ativo = !off.includes(t.id);
@@ -36,7 +36,7 @@ function AdminTemplates() {
                 <p className="text-xs text-muted-foreground">{t.ideal}</p>
               </div>
               <Switch
-                aria-label={`Activar ${t.name}`}
+                aria-label={`Ativar ${t.name}`}
                 checked={ativo}
                 disabled={t.id === DEFAULT_TEMPLATE_ID}
                 onCheckedChange={(v) => toggle(t.id, v)}

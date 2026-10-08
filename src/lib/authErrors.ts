@@ -1,21 +1,21 @@
 export function traduzErroAuth(raw: unknown): string {
   const msg = (raw instanceof Error ? raw.message : String(raw ?? "")).toLowerCase();
 
-  if (msg.includes("invalid login credentials")) return "Email ou palavra-passe incorrectos.";
+  if (msg.includes("invalid login credentials")) return "Email ou senha incorrectos.";
   if (msg.includes("email not confirmed"))
     return "Ainda não confirmou o email. Verifique a sua caixa de entrada.";
   if (msg.includes("user already registered") || msg.includes("already been registered"))
     return "Já existe uma conta com este email. Tente entrar.";
   if (msg.includes("known to be weak") || msg.includes("pwned"))
-    return "Esta palavra-passe é demasiado comum. Escolha uma mais forte (misture letras, números e símbolos).";
+    return "Esta senha é demasiado comum. Escolha uma mais forte (misture letras, números e símbolos).";
   if (msg.includes("password should be at least"))
-    return "A palavra-passe deve ter pelo menos 6 caracteres.";
+    return "A senha deve ter pelo menos 6 caracteres.";
   if (msg.includes("unable to validate email") || msg.includes("invalid email"))
     return "Endereço de email inválido.";
   if (msg.includes("over_email_send_rate_limit") || msg.includes("rate limit"))
     return "Muitas tentativas. Aguarde alguns minutos e tente novamente.";
   if (msg.includes("same_password") || msg.includes("should be different"))
-    return "A nova palavra-passe tem de ser diferente da anterior.";
+    return "A nova senha tem de ser diferente da anterior.";
   if (msg.includes("failed to fetch") || msg.includes("network"))
     return "Sem ligação à internet. Tente novamente.";
   if (msg.includes("auth session missing"))

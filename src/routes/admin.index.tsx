@@ -37,16 +37,16 @@ function AdminDashboard() {
     },
   });
 
-  const v = (n: number | undefined) => (isLoading ? "…" : (n ?? 0).toLocaleString("pt-AO"));
+  const v = (n: number | undefined) => (isLoading ? "…" : (n ?? 0).toLocaleString("pt-BR"));
 
   return (
     <div>
-      <PageTitle title="VendaZap Angola" subtitle="Visão geral da plataforma" />
+      <PageTitle title="VendaZap Brasil" subtitle="Visão geral da plataforma" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Usuários" value={v(data?.usuarios)} />
-        <Stat label="Lojas activas" value={v(data?.lojasAtivas)} hint={`${v(data?.lojas)} criadas`} />
+        <Stat label="Lojas ativas" value={v(data?.lojasAtivas)} hint={`${v(data?.lojas)} criadas`} />
         <Stat label="Assinantes Pro" value={v(data?.pro)} />
-        <Stat label="Testes activos" value={v(data?.trial)} />
+        <Stat label="Testes ativos" value={v(data?.trial)} />
         <Stat label="Expirados" value={v(data?.expirados)} />
         <Stat label="Cancelados" value={v(data?.cancelados)} />
         <div className="col-span-2">
