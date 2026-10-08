@@ -84,7 +84,7 @@ function PlanCard({ plan }: { plan: Plan }) {
   }
 
   return (
-    <form onSubmit={salvar} className="surface grid gap-3 p-4">
+    <form onSubmit={guardar} className="surface grid gap-3 p-4">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold uppercase text-muted-foreground">{plan.code}</span>
         <label className="flex items-center gap-2 text-xs">Ativo <Switch checked={f.is_active} onCheckedChange={(v) => setF({ ...f, is_active: v })} /></label>

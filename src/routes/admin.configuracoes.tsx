@@ -75,7 +75,7 @@ function AdminConfig() {
   }
 
   return (
-    <form onSubmit={salvar} className="mx-auto grid max-w-2xl gap-4">
+    <form onSubmit={guardar} className="mx-auto grid max-w-2xl gap-4">
       <PageTitle title="Configurações" subtitle="Parâmetros gerais da plataforma" />
       <div className="surface grid gap-4 p-4 sm:p-6">
         <div className="grid gap-1.5"><Label>Nome da plataforma</Label><Input value={f.platformName} onChange={(e) => setF({ ...f, platformName: e.target.value })} /></div>
