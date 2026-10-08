@@ -15,10 +15,10 @@ function AdminTemplates() {
   const qc = useQueryClient();
   const { data: off = [] } = useDisabledTemplates();
 
-  async function toggle(id: string, ative: boolean) {
-    const { error } = await supabase.from("platform_templates").upsert({ template_id: id, is_active: ative });
+  async function toggle(id: string, active: boolean) {
+    const { error } = await supabase.from("platform_templates").upsert({ template_id: id, is_active: active });
     if (error) { toast.error(error.message); return; }
-    toast.success(ative ? "Template disponível para os vendedores." : "Template escondido dos vendedores.");
+    toast.success(active ? "Template disponível para os vendedores." : "Template escondido dos vendedores.");
     qc.invalidateQueries({ queryKey: ["templates-desativados"] });
   }
 
