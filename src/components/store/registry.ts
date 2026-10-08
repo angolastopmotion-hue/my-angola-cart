@@ -25,7 +25,7 @@ export type TemplateMeta = {
 export const TEMPLATES: TemplateMeta[] = [
   {
     id: "angola-market",
-    name: "Angola Market",
+    name: "Mercado Brasil",
     description: "Marketplace completo com pesquisa, categorias, banner e secções de destaques.",
     ideal: "Lojas gerais com muitos produtos",
     accent: "#c0392b",

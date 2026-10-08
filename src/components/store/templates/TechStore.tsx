@@ -74,7 +74,7 @@ export default function TechStore({ ctx }: { ctx: StorefrontCtx }) {
           <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
             {[
               { icon: ShieldCheck, t: "Produtos verificados", d: "Testados antes da entrega" },
-              { icon: Truck, t: "Entrega em Luanda", d: "Combinada pelo WhatsApp" },
+              { icon: Truck, t: "Entrega rápida", d: "Combinada pelo WhatsApp" },
               { icon: Cpu, t: "Apoio técnico", d: "Ajuda na escolha certa" },
             ].map((f) => (
               <li

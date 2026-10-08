@@ -130,7 +130,7 @@ export function themeStyle(theme: StoreTheme): CSSProperties {
 
 export const COLOR_PRESETS: { label: string; colors: ThemeColors }[] = [
   {
-    label: "Angola",
+    label: "Brasil",
     colors: { primary: "#c0392b", secondary: "#f4c542", button: "#c0392b", text: "#1f1a17", background: "#fdfaf5", price: "#c0392b" },
   },
   {

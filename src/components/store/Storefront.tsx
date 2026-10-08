@@ -357,7 +357,7 @@ export function Storefront({
                   id="c-tel"
                   required
                   inputMode="tel"
-                  placeholder="Ex.: 923 456 789"
+                  placeholder="Ex.: (11) 98765-4321"
                   value={buyer.phone}
                   onChange={(e) => setBuyer({ ...buyer, phone: e.target.value })}
                 />

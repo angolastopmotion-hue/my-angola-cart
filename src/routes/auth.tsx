@@ -173,7 +173,7 @@ function AuthPage() {
       <div className="mx-auto w-full max-w-6xl px-4 py-4">
         <Link to="/" className="font-display text-lg font-extrabold tracking-tight">
           Venda<span className="text-primary">Zap</span>
-          <span className="ml-1 text-xs font-semibold text-muted-foreground">Angola</span>
+          <span className="ml-1 text-xs font-semibold text-muted-foreground">Brasil</span>
         </Link>
       </div>
       <div className="grid flex-1 place-items-center px-4 pb-16">

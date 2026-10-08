@@ -88,7 +88,7 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <span className="font-display text-lg font-extrabold tracking-tight">
             Venda<span className="text-primary">Zap</span>
-            <span className="ml-1 text-xs font-semibold text-muted-foreground">Angola</span>
+            <span className="ml-1 text-xs font-semibold text-muted-foreground">Brasil</span>
           </span>
           <HeaderActions />
         </div>
@@ -100,7 +100,7 @@ function Landing() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
-                <MessageCircle className="size-3.5 text-whatsapp" /> Feito para negócios angolanos
+                <MessageCircle className="size-3.5 text-whatsapp" /> Feito para negócios brasileiros
               </span>
               <h1 className="mt-5 text-4xl leading-[1.05] font-extrabold sm:text-5xl">
                 Já vende pelo WhatsApp.{" "}
@@ -123,7 +123,7 @@ function Landing() {
               </div>
               <ul className="mt-7 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
                 {[
-                  "Preços em Kwanza",
+                  "Preços em reais (R$)",
                   "Pedido direto no WhatsApp",
                   "Estoque e promoções",
                   "Histórico de clientes",
@@ -139,7 +139,7 @@ function Landing() {
               <div className="surface overflow-hidden">
                 <img
                   src={heroImage}
-                  alt="Empresária angolana a atender um cliente pelo WhatsApp na sua loja"
+                  alt="Empreendedora atendendo um cliente pelo WhatsApp na sua loja"
                   width={1280}
                   height={1600}
                   className="h-full w-full object-cover"
@@ -151,7 +151,7 @@ function Landing() {
                 </span>
                 <div className="text-xs">
                   <p className="font-semibold">Novo pedido #128</p>
-                  <p className="text-muted-foreground">7.500 Kz · aguarda confirmação</p>
+                  <p className="text-muted-foreground">R$ 189,90 · aguardando confirmação</p>
                 </div>
               </div>
             </div>

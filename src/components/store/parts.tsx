@@ -425,7 +425,7 @@ export function StoreLogo({ ctx, size = 40 }: { ctx: StorefrontCtx; size?: numbe
   );
 }
 
-/** Horário de funcionamento, endereço e mapa — para lojas físicas em Angola. */
+/** Horário de funcionamento, endereço e mapa — para lojas físicas no Brasil. */
 export function StoreLocationSection({ ctx, id = "localizacao" }: { ctx: StorefrontCtx; id?: string }) {
   const loc: StoreLocation = {
     address: ctx.store.address ?? null,
