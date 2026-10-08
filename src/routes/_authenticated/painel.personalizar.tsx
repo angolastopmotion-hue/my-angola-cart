@@ -11,6 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { useMyStore } from "@/lib/useMyStore";
+import { templateAllowed, useMyPlan } from "@/lib/plans";
+import { UpgradeNotice } from "@/components/UpgradeNotice";
 import {
   COLOR_PRESETS,
   FONTS,
@@ -29,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/painel/personalizar")({
 });
 
 const DEVICES = {
-  mobile: { label: "Telemóvel", width: 390, icon: Smartphone },
+  mobile: { label: "Celular", width: 390, icon: Smartphone },
   tablet: { label: "Tablet", width: 820, icon: Tablet },
   desktop: { label: "Computador", width: "100%" as const, icon: Monitor },
 };
@@ -87,6 +89,7 @@ function Personalizar() {
   const [theme, setTheme] = useState<StoreTheme>(mergeTheme());
   const [busy, setBusy] = useState<"draft" | "publish" | null>(null);
   const [carregado, setCarregado] = useState(false);
+  const { features } = useMyPlan();
 
   const { data: produtos } = useQuery({
     queryKey: ["produtos-preview", store?.id],
@@ -134,6 +137,14 @@ function Personalizar() {
 
   async function guardar(modo: "draft" | "publish") {
     if (!store || busy) return;
+    if (modo === "publish" && !features.customize) {
+      toast.error("A personalização está disponível nos planos pagos. Assine para publicar.");
+      return;
+    }
+    if (modo === "publish" && !templateAllowed(features, templateId)) {
+      toast.error("Este modelo premium está disponível nos planos pagos.");
+      return;
+    }
     setBusy(modo);
     const themeJson = JSON.parse(JSON.stringify(theme)) as Json;
     const payload =
@@ -189,6 +200,10 @@ function Personalizar() {
         </div>
       </div>
 
+      {!features.customize && (
+        <UpgradeNotice text="Você pode testar a personalização aqui, mas publicar está disponível a partir do plano Semanal." />
+      )}
+
       <div className="grid gap-5 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">
           <Bloco title="Modelo">
@@ -201,6 +216,7 @@ function Personalizar() {
               {TEMPLATES.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
+                  {templateAllowed(features, t.id) ? "" : " (Premium)"}
                 </option>
               ))}
             </select>
