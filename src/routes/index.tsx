@@ -21,6 +21,8 @@ export const Route = createFileRoute("/")({
         content:
           "Catálogo em R$, pedidos, clientes e entregas num só lugar. Crie o link da sua loja e receba pedidos diretamente no WhatsApp.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:title", content: "VendaZap Brasil — Venda organizada pelo WhatsApp" },
       {
         property: "og:description",
@@ -51,7 +53,7 @@ const steps = [
   {
     icon: Link2,
     title: "Link da loja",
-    text: "Partilhe /loja/minhaloja no status, bio ou grupos e venda 24 horas.",
+    text: "Compartilhe /loja/minhaloja no status, bio ou grupos e venda 24 horas.",
   },
 ];
 
@@ -114,11 +116,11 @@ function Landing() {
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button asChild variant="hero" size="xl">
                   <Link to="/auth" search={{ modo: "criar" }}>
-                    Criar a minha loja <ArrowRight />
+                    Criar minha loja <ArrowRight />
                   </Link>
                 </Button>
                 <Button asChild variant="outline" size="xl">
-                  <Link to="/auth">Já tenho conta</Link>
+                  <Link to="/planos">Ver planos</Link>
                 </Button>
               </div>
               <ul className="mt-7 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
@@ -181,14 +183,14 @@ function Landing() {
             <div className="pattern-kente absolute inset-0 opacity-40" aria-hidden />
             <div className="relative">
               <h2 className="text-2xl font-bold text-primary-foreground sm:text-3xl">
-                O seu link, as suas vendas
+                Seu link, suas vendas
               </h2>
               <p className="mx-auto mt-3 max-w-lg text-sm text-primary-foreground/80 sm:text-base">
                 Cada loja recebe um endereço próprio. O cliente abre, escolhe o produto, coloca a
                 quantidade e envia — o pedido chega ao seu WhatsApp em segundos.
               </p>
               <p className="mt-5 inline-block rounded-lg bg-background/10 px-4 py-2 font-mono text-sm text-accent">
-                vendazap.ao/loja/minhaloja
+                vendazap.com.br/loja/minhaloja
               </p>
               <div className="mt-7">
                 <Button asChild variant="gold" size="xl">
