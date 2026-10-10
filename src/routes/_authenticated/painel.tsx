@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
 import { useAuth } from "@/lib/useAuth";
-import { useIsAdmin } from "@/lib/useAdmin";
 
 
 export const Route = createFileRoute("/_authenticated/painel")({
@@ -44,7 +43,6 @@ function PainelLayout() {
   const queryClient = useQueryClient();
   const { data: store } = useMyStore();
   const { user } = useAuth();
-  const { isAdmin } = useIsAdmin();
 
   const { data: perfil } = useQuery({
     queryKey: ["meu-perfil", user?.id],
@@ -98,14 +96,6 @@ function PainelLayout() {
             Venda<span className="text-primary">Zap</span>
           </Link>
           <div className="flex items-center gap-2">
-            {isAdmin && (
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary"
-              >
-                <ShieldCheck className="size-3.5" /> Admin
-              </Link>
-            )}
             {store && (
               <Link
                 to="/loja/$slug"
