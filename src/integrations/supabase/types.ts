@@ -537,6 +537,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      public_storefront: { Args: { _slug: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "vendedor"
