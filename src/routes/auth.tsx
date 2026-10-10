@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/lib/useAuth";
 import { forcaSenha, traduzErroAuth } from "@/lib/authErrors";
+import { CreatorLogin } from "@/components/CreatorLogin";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: z.object({
@@ -369,6 +370,7 @@ function AuthPage() {
             <MessageCircle className="size-3.5 text-whatsapp" />
             Os pedidos chegam diretamente ao seu WhatsApp.
           </p>
+          <CreatorLogin />
         </div>
       </div>
     </div>
