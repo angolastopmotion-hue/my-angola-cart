@@ -2,17 +2,18 @@ import { useQuery } from "@tanstack/react-query";
 import { ImageIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 const DAY = 60 * 60 * 24;
 
 async function resolveUrl(path: string, width?: number): Promise<string | null> {
-  if (path.startsWith("http")) return path;
+  if (/^https?:\/\//i.test(path)) return path;
   const { data } = await supabase.storage
     .from("produtos")
     .createSignedUrl(
       path,
       DAY,
-      width ? { transform: { width, height: width, resize: "cover", quality: 78 } } : undefined,
+      width ? { transform: { width, resize: "contain", quality: 82 } } : undefined,
     );
   return data?.signedUrl ?? null;
 }
@@ -37,6 +38,7 @@ export function ProductImage({
   priority?: boolean;
   style?: React.CSSProperties;
 }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const { data: url } = useQuery({
     queryKey: ["produto-img", path, width ?? "full"],
     queryFn: () => resolveUrl(path as string, width),
@@ -44,12 +46,13 @@ export function ProductImage({
     staleTime: 1000 * 60 * 30,
   });
 
-  if (!path || !url) {
+  if (!path || !url || failedUrl === url) {
     return (
       <div
         className={cn("flex items-center justify-center bg-muted text-muted-foreground", className)}
         style={style}
-        aria-hidden
+        role="img"
+        aria-label={`Imagem de ${alt} indisponível`}
       >
         <ImageIcon className="size-6" aria-hidden />
       </div>
@@ -64,10 +67,8 @@ export function ProductImage({
       decoding="async"
       fetchPriority={priority ? "high" : "auto"}
       style={style}
-      className={cn("bg-muted object-cover", className)}
-      onError={(e) => {
-        e.currentTarget.style.visibility = "hidden";
-      }}
+      className={cn("bg-muted object-contain", className)}
+      onError={() => setFailedUrl(url)}
     />
   );
 }

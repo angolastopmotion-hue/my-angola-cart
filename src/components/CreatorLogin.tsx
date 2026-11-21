@@ -11,7 +11,7 @@ import { checkIsAdmin } from "@/lib/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { traduzErroAuth } from "@/lib/authErrors";
 
-export function CreatorLogin() {
+export function CreatorLogin({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [verified, setVerified] = useState(false);
   const [code, setCode] = useState("");
@@ -49,10 +49,10 @@ export function CreatorLogin() {
   }
 
   return <>
-    <Button variant="link" size="sm" className="mt-3 w-full text-muted-foreground" onClick={() => setOpen(true)}>
+    <Button variant="link" size="sm" className="mt-3 w-full text-muted-foreground" onClick={() => { setOpen(true); onOpenChange(true); }}>
       <ShieldCheck /> Acesso do criador
     </Button>
-    <Dialog open={open} onOpenChange={(value) => { setOpen(value); setVerified(false); setCode(""); setPassword(""); setError(""); }}>
+    <Dialog open={open} onOpenChange={(value) => { setOpen(value); onOpenChange(value); setVerified(false); setCode(""); setPassword(""); setError(""); }}>
       <DialogContent className="max-w-sm">
         <DialogHeader><DialogTitle>Acesso do criador</DialogTitle><DialogDescription>{verified ? "Entre com sua conta e senha para continuar." : "Informe seu código de acesso."}</DialogDescription></DialogHeader>
         <form onSubmit={submit} className="grid gap-4">

@@ -17,6 +17,8 @@ export const Route = createFileRoute("/loja/$slug")({
       meta: [
         { title: titulo },
         { name: "description", content: desc },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
         { property: "og:title", content: titulo },
         { property: "og:description", content: desc },
       ],
@@ -29,40 +31,18 @@ type StoreRow = StoreInfo & { template: string | null; theme: unknown };
 function LojaPublica() {
   const { slug } = Route.useParams();
 
-  const { data: store, isLoading } = useQuery({
+  const { data: catalog, isLoading, error } = useQuery({
     queryKey: ["loja", slug],
+    refetchInterval: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("stores")
-        .select(
-          "id, name, slug, whatsapp, description, logo_url, slogan, template, theme, address, city, province, map_url, latitude, longitude, opening_hours, location_note, show_location",
-        )
-
-        .eq("slug", slug)
-        .eq("is_active", true)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc("public_storefront", { _slug: slug });
       if (error) throw error;
-      return data as StoreRow | null;
+      return data as unknown as { store: StoreRow; products: StoreProduct[]; plan: import("@/lib/plans").PlanCode } | null;
     },
   });
-
-  const { data: produtos } = useQuery({
-    queryKey: ["loja-produtos", store?.id],
-    enabled: !!store,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select(
-          "id, name, description, price_kz, promo_price_kz, stock, image_url, category, external_link, checkout_url, youtube_url",
-        )
-        .eq("store_id", store!.id)
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as StoreProduct[];
-    },
-  });
+  const store = catalog?.store;
+  const produtos = catalog?.products;
+  if (error) return <div className="mx-auto max-w-lg px-4 py-16 text-center"><h1 className="text-xl font-bold">Não foi possível carregar a loja</h1><p className="mt-3 text-muted-foreground">Tente novamente em instantes.</p><Button className="mt-4" onClick={() => window.location.reload()}>Tentar novamente</Button></div>;
 
   if (isLoading) {
     return (
@@ -101,6 +81,7 @@ function LojaPublica() {
       products={produtos ?? []}
       theme={theme}
       templateId={templateId}
+      plan={catalog?.plan}
       preview={false}
     />
   );

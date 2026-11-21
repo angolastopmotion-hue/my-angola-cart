@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
-import { useMyPlan, PLAN_LABEL } from "@/lib/plans";
+import { useMyPlan, PLAN_LABEL, productAllowance } from "@/lib/plans";
 import { UpgradeNotice } from "@/components/UpgradeNotice";
 import { useAuth } from "@/lib/useAuth";
 import { formatKz, parseMoney } from "@/lib/vendazap";
@@ -102,7 +102,7 @@ function Produtos() {
   const [ordem, setOrdem] = useState<Ordem>("recentes");
   const [apenasActivos, setApenasActivos] = useState(false);
   const [pagina, setPagina] = useState(1);
-  const { plan, features } = useMyPlan();
+  const { plan, features, loading: planLoading } = useMyPlan();
 
 
   const { data: produtos } = useQuery({
@@ -152,9 +152,11 @@ function Produtos() {
   }, [busca, ordem, apenasActivos]);
 
   const limite = features.maxProducts;
-  const noLimite = limite !== null && (produtos?.length ?? 0) >= limite;
+  const allowance = productAllowance(produtos?.length ?? 0, limite);
+  const noLimite = allowance.reached;
 
   function openNew() {
+    if (planLoading || !produtos) return;
     if (noLimite) {
       toast.error(`O plano ${PLAN_LABEL[plan]} permite até ${limite} produtos. Faça upgrade para adicionar mais.`);
       return;
@@ -323,11 +325,12 @@ function Produtos() {
             {limite !== null && ` · limite do plano: ${limite}`}
           </p>
         </div>
-        <Button variant="hero" onClick={openNew} className="shrink-0">
+        <Button variant="hero" onClick={openNew} disabled={planLoading || !produtos || noLimite} className="shrink-0">
           <Plus /> Novo produto
         </Button>
       </div>
 
+      {allowance.warning && !noLimite && <UpgradeNotice text={`Restam ${allowance.remaining} vagas de produtos no plano ${PLAN_LABEL[plan]}. Planeje seu próximo plano antes de chegar ao limite.`} />}
       {noLimite && <UpgradeNotice text={`Você chegou ao limite de ${limite} produtos do plano ${PLAN_LABEL[plan]}.`} />}
 
       <div className="surface flex flex-wrap items-center gap-2 p-3">

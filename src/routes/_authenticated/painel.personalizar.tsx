@@ -89,7 +89,7 @@ function Personalizar() {
   const [theme, setTheme] = useState<StoreTheme>(mergeTheme());
   const [busy, setBusy] = useState<"draft" | "publish" | null>(null);
   const [carregado, setCarregado] = useState(false);
-  const { features } = useMyPlan();
+  const { features, loading: planLoading } = useMyPlan();
 
   const { data: produtos } = useQuery({
     queryKey: ["produtos-preview", store?.id],
@@ -136,12 +136,12 @@ function Personalizar() {
   }
 
   async function guardar(modo: "draft" | "publish") {
-    if (!store || busy) return;
-    if (modo === "publish" && !features.customize) {
+    if (!store || busy || planLoading) return;
+    if (!features.customize) {
       toast.error("A personalização está disponível nos planos pagos. Assine para publicar.");
       return;
     }
-    if (modo === "publish" && !templateAllowed(features, templateId)) {
+    if (!templateAllowed(features, templateId)) {
       toast.error("Este modelo premium está disponível nos planos pagos.");
       return;
     }
@@ -191,17 +191,17 @@ function Personalizar() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-2">
-          <Button variant="outline" size="sm" disabled={!!busy} onClick={() => guardar("draft")}>
+          <Button variant="outline" size="sm" disabled={!!busy || planLoading || !features.customize} onClick={() => guardar("draft")}>
             {busy === "draft" ? <Loader2 className="size-4 animate-spin" /> : <Save />} Rascunho
           </Button>
-          <Button variant="hero" size="sm" disabled={!!busy} onClick={() => guardar("publish")}>
+          <Button variant="hero" size="sm" disabled={!!busy || planLoading || !features.customize} onClick={() => guardar("publish")}>
             {busy === "publish" ? <Loader2 className="size-4 animate-spin" /> : <Rocket />} Publicar
           </Button>
         </div>
       </div>
 
       {!features.customize && (
-        <UpgradeNotice text="Você pode testar a personalização aqui, mas publicar está disponível a partir do plano Semanal." />
+        <UpgradeNotice text="Você pode visualizar alterações aqui; salvar e publicar estão disponíveis a partir do plano Semanal." />
       )}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">

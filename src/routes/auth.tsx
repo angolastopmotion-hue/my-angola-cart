@@ -41,6 +41,7 @@ function AuthPage() {
   const { modo } = Route.useSearch();
   const navigate = useNavigate();
   const { session, loading: authLoading } = useAuth();
+  const [creatorOpen, setCreatorOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,8 +54,8 @@ function AuthPage() {
   const bloqueado = busy || googleBusy;
 
   useEffect(() => {
-    if (!authLoading && session) navigate({ to: "/painel", replace: true });
-  }, [authLoading, session, navigate]);
+    if (!authLoading && session && !creatorOpen) navigate({ to: "/painel", replace: true });
+  }, [authLoading, session, navigate, creatorOpen]);
 
   useEffect(() => {
     setConfirmarEmail(null);
@@ -370,7 +371,7 @@ function AuthPage() {
             <MessageCircle className="size-3.5 text-whatsapp" />
             Os pedidos chegam diretamente ao seu WhatsApp.
           </p>
-          <CreatorLogin />
+          <CreatorLogin onOpenChange={setCreatorOpen} />
         </div>
       </div>
     </div>

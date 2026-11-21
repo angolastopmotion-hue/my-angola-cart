@@ -52,10 +52,10 @@ function TemplatesPage() {
     },
   });
 
-  const { features } = useMyPlan();
+  const { features, loading: planLoading } = useMyPlan();
 
   async function aplicar(id: string) {
-    if (!store || applying) return;
+    if (!store || applying || planLoading) return;
     if (!templateAllowed(features, id)) {
       toast.error("Este modelo premium está disponível nos planos pagos.");
       return;
@@ -151,7 +151,7 @@ function TemplatesPage() {
                     variant={isActive ? "secondary" : "hero"}
                     size="sm"
                     className="flex-1"
-                    disabled={isActive || bloqueado || applying === t.id}
+                    disabled={planLoading || isActive || bloqueado || !!applying}
                     onClick={() => aplicar(t.id)}
                   >
                     {applying === t.id && <Loader2 className="size-4 animate-spin" />}

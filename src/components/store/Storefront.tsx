@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { ProductImage } from "@/components/ProductImage";
 import {
@@ -21,6 +21,7 @@ import { themeStyle, type StoreTheme } from "@/lib/storeTheme";
 import { getTemplate } from "./registry";
 import { isSafeUrl, Price, SfButton, youtubeId } from "./parts";
 import type { SortKey, StoreInfo, StoreProduct, StorefrontCtx } from "./types";
+import { storefrontFeatures, type PlanCode } from "@/lib/plans";
 
 const PAGE = 24;
 
@@ -30,13 +31,16 @@ export function Storefront({
   theme,
   templateId,
   preview = false,
+  plan = "gratis",
 }: {
   store: StoreInfo;
   products: StoreProduct[];
   theme: StoreTheme;
   templateId: string;
   preview?: boolean;
+  plan?: PlanCode;
 }) {
+  const features = storefrontFeatures(plan);
   const [cart, setCart] = useState<Record<string, CartLine>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [detail, setDetail] = useState<StoreProduct | null>(null);
@@ -226,27 +230,26 @@ export function Storefront({
   };
 
   const Template = getTemplate(templateId).Component;
-  const videoId = youtubeId(detail?.youtube_url ?? null);
+  const videoId = features.video || preview ? youtubeId(detail?.youtube_url ?? null) : null;
 
   return (
-    <div style={themeStyle(theme)} className="min-h-screen">
+    <div style={themeStyle(theme)} className="sf-store min-h-screen" data-template={templateId}>
       <Template ctx={ctx} />
 
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent className="max-h-[92vh] max-w-lg overflow-y-auto">
+        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-y-auto p-4 sm:p-6" aria-describedby="product-detail-description">
           {detail && (
             <>
-              <DialogHeader>
-                <DialogTitle className="pr-6 text-left text-base">{detail.name}</DialogTitle>
-              </DialogHeader>
+              <div className="grid min-w-0 gap-5 md:grid-cols-2 md:items-start">
+              <div className="grid min-w-0 gap-3">
               <ProductImage
                 path={detail.image_url}
                 alt={detail.name}
                 width={900}
-                className="aspect-square w-full rounded-xl"
+                className="aspect-square w-full rounded-lg border border-border bg-card p-3 object-contain"
               />
               {videoId && (
-                <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
+                <div className="aspect-video w-full overflow-hidden rounded-lg bg-ink">
                   <iframe
                     src={`https://www.youtube-nocookie.com/embed/${videoId}`}
                     title={`Vídeo de ${detail.name}`}
@@ -257,10 +260,17 @@ export function Storefront({
                   />
                 </div>
               )}
+              </div>
+              <div className="grid min-w-0 gap-4">
+              <DialogHeader>
+                {detail.category && <p className="text-xs font-semibold uppercase text-muted-foreground">{detail.category}</p>}
+                <DialogTitle className="break-words pr-6 text-left text-xl leading-snug">{detail.name}</DialogTitle>
+                <DialogDescription id="product-detail-description">Detalhes do produto e opções de compra</DialogDescription>
+              </DialogHeader>
               {detail.description && (
                 <div>
                   <h3 className="mb-1 text-sm font-semibold">Descrição</h3>
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                     {detail.description}
                   </p>
                 </div>
@@ -271,16 +281,16 @@ export function Storefront({
                   {detail.stock > 0 ? `${detail.stock} em estoque` : "Esgotado"}
                 </span>
               </div>
-              {isSafeUrl(detail.checkout_url) && (
+              {(features.checkout || preview) && detail.stock > 0 && isSafeUrl(detail.checkout_url) && (
                 <Button asChild variant="hero" className="min-h-12 w-full">
-                  <a href={detail.checkout_url!} target="_blank" rel="noopener noreferrer nofollow">
+                  <a href={detail.checkout_url ?? undefined} target="_blank" rel="noopener noreferrer nofollow">
                     <CreditCard className="size-4" aria-hidden /> Comprar agora
                   </a>
                 </Button>
               )}
               {isSafeUrl(detail.external_link) && (
                 <Button asChild variant="outline" className="min-h-12 w-full">
-                  <a href={detail.external_link!} target="_blank" rel="noopener noreferrer nofollow">
+                  <a href={detail.external_link ?? undefined} target="_blank" rel="noopener noreferrer nofollow">
                     <ExternalLink className="size-4" aria-hidden /> Visitar o site do produto
                   </a>
                 </Button>
@@ -296,15 +306,18 @@ export function Storefront({
                 >
                   <Plus className="size-4" aria-hidden /> Adicionar ao carrinho
                 </SfButton>
-                <Button variant="whatsapp" className="min-h-11" onClick={() => orderOnWhatsapp(detail)}>
+                <Button variant="whatsapp" className="min-h-11 whitespace-normal" disabled={detail.stock <= 0} onClick={() => orderOnWhatsapp(detail)}>
                   {theme.whatsapp.buttonText || "Pedir pelo WhatsApp"}
                 </Button>
+              </div>
+              </div>
               </div>
             </>
           )}
         </DialogContent>
       </Dialog>
 
+      {!features.removeBranding && !preview && <div className="bg-background px-4 py-3 text-center text-xs text-muted-foreground">Loja criada com VendaZap Brasil</div>}
       <Sheet open={cartOpen} onOpenChange={setCartOpen}>
         <SheetContent className="flex w-full flex-col sm:max-w-md">
           <SheetHeader>

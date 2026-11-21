@@ -17,6 +17,7 @@ import {
 } from "@/lib/storeLocation";
 import { cn } from "@/lib/utils";
 import type { StoreProduct, StorefrontCtx } from "./types";
+import { Button } from "@/components/ui/button";
 
 
 export function gridCols(perRow: number): string {
@@ -58,16 +59,17 @@ export function SfButton({
   ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button
+    <Button
       {...rest}
-      style={{ backgroundColor: "var(--sf-button)", ...style }}
+      variant="storefront"
+      style={style}
       className={cn(
-        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white transition-transform duration-150 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
+        "min-h-11 whitespace-normal px-4 text-sm font-semibold",
         className,
       )}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -115,7 +117,7 @@ export function ProductCard({
   aspect?: string | undefined;
 }) {
   const shell: Record<CardVariant, string> = {
-    grid: "rounded-xl border bg-white/85 shadow-sm hover:shadow-md",
+      grid: "rounded-lg border bg-card shadow-sm hover:shadow-md",
     minimal: "rounded-none border-0 bg-transparent",
     dark: "rounded-2xl border border-white/10 bg-white/5 backdrop-blur hover:border-white/25",
     promo: "rounded-xl border-2 bg-white/90 shadow-sm",

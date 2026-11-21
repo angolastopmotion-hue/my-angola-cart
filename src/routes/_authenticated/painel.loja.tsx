@@ -66,7 +66,7 @@ function MinhaLoja() {
   const [hours, setHours] = useState<DayHours[]>(defaultHours());
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const { features } = useMyPlan();
+  const { features, loading: planLoading } = useMyPlan();
 
   useEffect(() => {
     if (store) {
@@ -152,15 +152,15 @@ function MinhaLoja() {
       description: form.description.trim() || null,
       is_active: form.is_active,
       logo_url: features.logo ? form.logo_url.trim() || null : (store?.logo_url ?? null),
-      address: form.address.trim() || null,
-      city: form.city.trim() || null,
-      province: form.province.trim() || null,
-      map_url: form.map_url.trim() || null,
-      latitude: lat,
-      longitude: lng,
-      location_note: form.location_note.trim() || null,
-      show_location: features.location ? form.show_location : false,
-      opening_hours: hours,
+      address: features.location ? form.address.trim() || null : store?.address ?? null,
+      city: features.location ? form.city.trim() || null : store?.city ?? null,
+      province: features.location ? form.province.trim() || null : store?.province ?? null,
+      map_url: features.location ? form.map_url.trim() || null : store?.map_url ?? null,
+      latitude: features.location ? lat : store?.latitude ?? null,
+      longitude: features.location ? lng : store?.longitude ?? null,
+      location_note: features.location ? form.location_note.trim() || null : store?.location_note ?? null,
+      show_location: features.location ? form.show_location : store?.show_location ?? false,
+      opening_hours: features.location ? hours : store?.opening_hours ?? null,
     };
     try {
       if (store) {
@@ -513,7 +513,7 @@ function MinhaLoja() {
           </div>
         </div>
 
-        <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy} aria-busy={busy}>
+        <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy || planLoading} aria-busy={busy}>
           {busy ? "salvando…" : store ? "Salvar alterações" : "Criar loja"}
         </Button>
       </form>
