@@ -14,14 +14,16 @@ import {
   WhatsAppFab,
 } from "../parts";
 import type { StorefrontCtx } from "../types";
+import { isSafeUrl } from "../parts";
 
 export default function Fashion({ ctx }: { ctx: StorefrontCtx }) {
   const { store, theme } = ctx;
+  const bannerLink = isSafeUrl(theme.banner.ctaLink) ? theme.banner.ctaLink : ctx.whatsappLink;
   const gallery = ctx.products.filter((p) => p.image_url).slice(0, 6);
 
   return (
     <div className="pb-24 sm:pb-0">
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-30 bg-sf-surface/90 backdrop-blur">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
             <StoreLogo ctx={ctx} size={34} />
@@ -37,7 +39,7 @@ export default function Fashion({ ctx }: { ctx: StorefrontCtx }) {
       </header>
 
       <section
-        className="relative flex min-h-[18rem] items-end px-4 py-10 text-white sm:min-h-[30rem]"
+        className="relative flex min-h-[18rem] items-end px-4 py-10 text-sf-inverse sm:min-h-[30rem]"
         style={{
           backgroundColor: "var(--sf-primary)",
           backgroundImage: theme.banner.imageUrl
@@ -48,29 +50,29 @@ export default function Fashion({ ctx }: { ctx: StorefrontCtx }) {
         }}
       >
         <div className="mx-auto w-full max-w-6xl">
-          <p className="text-xs uppercase tracking-[0.3em] opacity-85">Nova colecção</p>
+          <p className="text-xs uppercase tracking-[0.3em] opacity-85">Nova coleção</p>
           <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-none sm:text-6xl" style={{ fontFamily: "var(--sf-heading)" }}>
             {theme.banner.title || theme.slogan || "Estilo que fala por si"}
           </h2>
           <p className="mt-3 max-w-md text-sm opacity-90">{theme.banner.subtitle || store.description}</p>
-          <a href={theme.banner.ctaLink || ctx.whatsappLink} target="_blank" rel="noreferrer" className="mt-6 inline-block">
-            <SfButton className="min-h-12 px-6" style={{ backgroundColor: "#fff", color: "#111" }}>
-              {theme.banner.ctaText || "Ver colecção"}
+          <a href={bannerLink} target="_blank" rel="noreferrer" className="mt-6 inline-block">
+            <SfButton className="min-h-12 px-6" style={{ backgroundColor: "var(--card)", color: "var(--ink)" }}>
+              {theme.banner.ctaText || "Ver coleção"}
             </SfButton>
           </a>
         </div>
       </section>
 
       <main className="mx-auto max-w-6xl px-4 py-8">
-        <SearchField ctx={ctx} placeholder="Procurar peça…" />
+        <SearchField ctx={ctx} placeholder="Buscar peça…" />
 
         {ctx.promos.length > 0 && !ctx.search && (
-          <Section title="Seleccionados" subtitle="Peças com preço especial">
+          <Section title="Selecionados" subtitle="Peças com preço especial">
             <ProductGrid ctx={ctx} items={ctx.promos.slice(0, 3)} perRow={3} aspect="aspect-[3/4]" />
           </Section>
         )}
 
-        <Section title={ctx.category ?? "Colecção completa"} subtitle={`${ctx.catalog.length} peças`}>
+        <Section title={ctx.category ?? "Coleção completa"} subtitle={`${ctx.catalog.length} peças`}>
           <ProductGrid ctx={ctx} items={ctx.visible} aspect="aspect-[3/4]" />
           <LoadMore ctx={ctx} />
         </Section>
@@ -88,7 +90,7 @@ export default function Fashion({ ctx }: { ctx: StorefrontCtx }) {
         )}
 
         <div
-          className="mt-10 rounded-2xl px-5 py-8 text-center"
+          className="mt-10 rounded-lg px-5 py-8 text-center"
           style={{ backgroundColor: "var(--sf-secondary)" }}
         >
           <Sparkles className="mx-auto size-6" aria-hidden />

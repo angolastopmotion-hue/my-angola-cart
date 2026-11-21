@@ -28,6 +28,13 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --color-sf-surface: var(--sf-surface, var(--card));
+  --color-sf-text: var(--sf-text, var(--foreground));
+  --color-sf-line: var(--sf-line, var(--border));
+  --color-sf-inverse: var(--sf-inverse, var(--primary-foreground));
+  --color-hero-scrim: var(--hero-scrim);
+  --color-hero-text: var(--hero-text);
+  --color-hero-muted: var(--hero-muted);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -67,24 +74,27 @@
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.985 0.014 84);
+  --radius: 0.5rem;
+  --hero-scrim: oklch(0.15 0.01 160 / 0.88);
+  --hero-text: oklch(0.99 0 0);
+  --hero-muted: oklch(0.92 0.01 160);
+  --background: oklch(0.985 0.004 160);
   --foreground: oklch(0.22 0.028 42);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.22 0.028 42);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.028 42);
-  --primary: oklch(0.52 0.2 25);
+  --primary: oklch(0.46 0.12 164);
   --primary-foreground: oklch(0.99 0.01 90);
-  --secondary: oklch(0.945 0.028 80);
+  --secondary: oklch(0.95 0.015 160);
   --secondary-foreground: oklch(0.3 0.04 45);
-  --muted: oklch(0.955 0.02 82);
+  --muted: oklch(0.955 0.006 160);
   --muted-foreground: oklch(0.5 0.032 55);
   --accent: oklch(0.81 0.152 78);
   --accent-foreground: oklch(0.25 0.05 50);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.99 0.01 90);
-  --border: oklch(0.9 0.022 76);
+  --border: oklch(0.9 0.008 160);
   --input: oklch(0.9 0.022 76);
   --ring: oklch(0.52 0.2 25);
   --whatsapp: oklch(0.6 0.14 152);
@@ -160,7 +170,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
   }
 }
 
@@ -200,3 +210,22 @@
     );
 }
 
+
+.sf-store { --sf-surface: color-mix(in oklab, var(--sf-bg) 94%, var(--sf-text) 6%); --sf-line: color-mix(in oklab, var(--sf-text) 15%, transparent); --sf-inverse: var(--primary-foreground); overflow-wrap: anywhere; }
+.sf-store .sf-product { border-radius: 8px; }
+.sf-store .sf-product-cover { background: var(--card); }
+.sf-store h1, .sf-store h2, .sf-store h3 { letter-spacing: 0; }
+.sf-store[data-template="angola-market"] .sf-product { border-bottom: 3px solid var(--sf-primary); }
+.sf-store[data-template="minimal-store"] .sf-product { border: 0; box-shadow: none; }
+.sf-store[data-template="minimal-store"] .sf-product h3 { font-weight: 500; }
+.sf-store[data-template="fashion"] .sf-product { border: 0; background: transparent; box-shadow: none; }
+.sf-store[data-template="fashion"] .sf-product-cover { padding: 0; object-fit: cover; }
+.sf-store[data-template="dark-premium"] .sf-product { border-color: var(--sf-line); background: var(--sf-surface); }
+.sf-store[data-template="promocao-express"] .sf-product { border-top: 4px solid var(--sf-primary); }
+.sf-store[data-template="tech-store"] .sf-product { border-radius: 4px; }
+.sf-store[data-template="beauty"] .sf-product { border: 0; box-shadow: none; }
+.sf-store[data-template="beauty"] .sf-product-cover { background: var(--sf-secondary); }
+.sf-store[data-template="supermarket"] .sf-product > div { padding: 10px; }
+.sf-store[data-template="restaurant"] main > section ul > li { border-radius: 8px; }
+.sf-store[data-template="whatsapp-shop"] article { border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .sf-store *, .sf-store *::before, .sf-store *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

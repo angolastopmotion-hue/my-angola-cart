@@ -122,6 +122,7 @@ export function themeStyle(theme: StoreTheme): CSSProperties {
     ["--sf-price" as string]: theme.colors.price,
     ["--sf-font" as string]: stack(theme.font),
     ["--sf-heading" as string]: stack(theme.headingFont),
+    ["--sf-button-text" as string]: buttonTextColor(theme.colors.button),
     fontFamily: "var(--sf-font)",
     backgroundColor: "var(--sf-bg)",
     color: "var(--sf-text)",
@@ -154,3 +155,11 @@ export const COLOR_PRESETS: { label: string; colors: ThemeColors }[] = [
     colors: { primary: "#111827", secondary: "#e5e7eb", button: "#111827", text: "#111827", background: "#ffffff", price: "#111827" },
   },
 ];
+
+export function buttonTextColor(color: string): string {
+ const hex = color.replace("#", "");
+ if (!/^[a-f0-9]{6}$/i.test(hex)) return "var(--primary-foreground)";
+ const channels = [0,2,4].map((i) => parseInt(hex.slice(i,i+2),16)/255).map((v) => v <= 0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);
+ const l = (channels[0] ?? 0)*0.2126 + (channels[1] ?? 0)*0.7152 + (channels[2] ?? 0)*0.0722;
+ return l > 0.179 ? "var(--ink)" : "var(--primary-foreground)";
+}

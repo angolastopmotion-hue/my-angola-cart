@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/useAuth";
-import heroImage from "@/assets/hero-vendazap.jpg";
+import heroImage from "@/assets/hero-brasil.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -97,65 +97,22 @@ function Landing() {
       </header>
 
       <main>
-        <section className="relative overflow-hidden">
-          <div className="pattern-kente absolute inset-0 opacity-70" aria-hidden />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
-                <MessageCircle className="size-3.5 text-whatsapp" /> Feito para negócios brasileiros
-              </span>
-              <h1 className="mt-5 text-4xl leading-[1.05] font-extrabold sm:text-5xl">
-                Já vende pelo WhatsApp.{" "}
-                <span className="text-gradient-hero">Agora venda organizado.</span>
-              </h1>
-              <p className="mt-5 max-w-lg text-base text-muted-foreground sm:text-lg">
-                Catálogo, preços em R$, estoque, pedidos, clientes e entregas deixam de andar
-                espalhados pelas conversas. O cliente escolhe no seu link e o pedido cai no seu
-                WhatsApp — pronto para confirmar.
-              </p>
+        <section className="relative isolate overflow-hidden bg-ink text-hero-text">
+          <img src={heroImage} alt="Empreendedora brasileira preparando um pedido em sua loja de roupas" width={1600} height={1024} fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-[68%_center]" />
+          <div className="absolute inset-0 -z-10 bg-hero-scrim md:right-[42%]" />
+          <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16 md:py-20">
+            <div className="max-w-lg">
+              <p className="flex items-center gap-2 text-sm font-semibold text-hero-muted"><MessageCircle className="size-4" /> Sua loja. Seu WhatsApp. Tudo organizado.</p>
+              <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">VendaZap Brasil</h1>
+              <p className="mt-4 text-2xl font-semibold leading-snug">Uma loja profissional para quem já vende pelo WhatsApp.</p>
+              <p className="mt-4 text-base leading-relaxed text-hero-muted">Transforme fotos soltas em um catálogo, conversas em pedidos e compradores em clientes que voltam. Seu cliente escolhe com calma. Você recebe o pedido pronto para confirmar.</p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <Button asChild variant="hero" size="xl">
-                  <Link to="/auth" search={{ modo: "criar" }}>
-                    Criar minha loja <ArrowRight />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="xl">
-                  <Link to="/planos">Ver planos</Link>
-                </Button>
+                <Button asChild variant="whatsapp" size="xl"><Link to="/auth" search={{ modo: "criar" }}>Criar minha loja <ArrowRight /></Link></Button>
+                <Button asChild variant="gold" size="xl"><Link to="/planos">Conhecer os planos</Link></Button>
               </div>
-              <ul className="mt-7 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
-                {[
-                  "Preços em reais (R$)",
-                  "Pedido direto no WhatsApp",
-                  "Estoque e promoções",
-                  "Histórico de clientes",
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <Check className="size-4 text-whatsapp" /> {item}
-                  </li>
-                ))}
+              <ul className="mt-6 grid gap-2 text-sm text-hero-muted">
+                {["Catálogo com fotos, preços e estoque", "Pedidos direto no seu WhatsApp", "7 dias para testar os recursos premium"].map((item) => <li key={item} className="flex items-center gap-2"><Check className="size-4 shrink-0" />{item}</li>)}
               </ul>
-            </div>
-
-            <div className="relative">
-              <div className="surface overflow-hidden">
-                <img
-                  src={heroImage}
-                  alt="Empreendedora atendendo um cliente pelo WhatsApp na sua loja"
-                  width={1280}
-                  height={1600}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="surface absolute -bottom-5 left-4 flex items-center gap-3 px-4 py-3 sm:left-8">
-                <span className="grid size-9 place-items-center rounded-lg bg-whatsapp text-whatsapp-foreground">
-                  <MessageCircle className="size-4" />
-                </span>
-                <div className="text-xs">
-                  <p className="font-semibold">Novo pedido #128</p>
-                  <p className="text-muted-foreground">R$ 189,90 · aguardando confirmação</p>
-                </div>
-              </div>
             </div>
           </div>
         </section>
@@ -178,29 +135,17 @@ function Landing() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pb-20">
-          <div className="gradient-ink relative overflow-hidden rounded-3xl px-6 py-12 text-center sm:px-12">
-            <div className="pattern-kente absolute inset-0 opacity-40" aria-hidden />
-            <div className="relative">
-              <h2 className="text-2xl font-bold text-primary-foreground sm:text-3xl">
-                Seu link, suas vendas
-              </h2>
-              <p className="mx-auto mt-3 max-w-lg text-sm text-primary-foreground/80 sm:text-base">
-                Cada loja recebe um endereço próprio. O cliente abre, escolhe o produto, coloca a
-                quantidade e envia — o pedido chega ao seu WhatsApp em segundos.
-              </p>
-              <p className="mt-5 inline-block rounded-lg bg-background/10 px-4 py-2 font-mono text-sm text-accent">
-                vendazap.com.br/loja/minhaloja
-              </p>
-              <div className="mt-7">
-                <Button asChild variant="gold" size="xl">
-                  <Link to="/auth" search={{ modo: "criar" }}>
-                    Começar agora <ArrowRight />
-                  </Link>
-                </Button>
-              </div>
-            </div>
+        <section className="border-y border-border bg-card">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-2">
+            <div><p className="text-xs font-bold uppercase text-muted-foreground">Sem organização</p><h2 className="mt-3 text-2xl font-bold">Cada conversa pode virar uma venda perdida.</h2><ul className="mt-5 grid gap-4 text-sm text-muted-foreground">{["O cliente espera por fotos e preços enquanto procura outra loja.", "Pedidos se misturam com mensagens e ficam sem acompanhamento.", "Você repete respostas e perde tempo que poderia dedicar ao negócio.", "Sem histórico, fica mais difícil reconhecer quem já comprou."].map((text) => <li key={text} className="border-l-2 border-destructive/50 pl-4">{text}</li>)}</ul></div>
+            <div><p className="text-xs font-bold uppercase text-primary">Com VendaZap</p><h2 className="mt-3 text-2xl font-bold">Uma experiência melhor para comprar. Mais clareza para vender.</h2><ul className="mt-5 grid gap-4 text-sm">{["Seu catálogo fica disponível no link da loja, mesmo fora do horário.", "Nome, quantidade e produtos chegam juntos no pedido.", "Você acompanha cada etapa: novo, confirmado, pago, enviado e entregue.", "Clientes, estoque e promoções ficam no mesmo lugar."].map((text) => <li key={text} className="flex items-start gap-3"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{text}</li>)}</ul></div>
           </div>
+        </section>
+        <section className="mx-auto max-w-6xl px-4 py-14">
+          <p className="text-xs font-bold uppercase text-primary">Feito para o comércio brasileiro</p>
+          <h2 className="mt-3 max-w-2xl text-3xl font-bold">Da loja de bairro à sua próxima fase.</h2>
+          <p className="mt-4 max-w-2xl text-muted-foreground">Moda, beleza, tecnologia, mercados e delivery: escolha entre dez visuais de loja, mantenha sua marca e ofereça produtos com apresentação profissional. Recursos disponíveis conforme o plano.</p>
+          <div className="mt-7 flex flex-wrap gap-3"><Button asChild variant="whatsapp" size="lg"><Link to="/auth" search={{ modo: "criar" }}>Começar meu teste <ArrowRight /></Link></Button><Button asChild variant="outline" size="lg"><Link to="/planos">A partir de R$ 10,90 por semana</Link></Button></div>
         </section>
       </main>
 

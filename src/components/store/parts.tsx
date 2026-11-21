@@ -94,10 +94,10 @@ export function Badges({ p, ctx }: { p: StoreProduct; ctx: StorefrontCtx }) {
   return (
     <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
       {ctx.theme.products.showDiscount && pct > 0 && (
-        <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold text-white">-{pct}%</span>
+        <span className="rounded-full bg-destructive px-2 py-0.5 text-[10px] font-bold text-primary-foreground">-{pct}%</span>
       )}
       {p.stock <= 0 && (
-        <span className="rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-bold text-white">Esgotado</span>
+        <span className="rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-bold text-primary-foreground">Esgotado</span>
       )}
     </div>
   );
@@ -117,12 +117,12 @@ export function ProductCard({
   aspect?: string | undefined;
 }) {
   const shell: Record<CardVariant, string> = {
-      grid: "rounded-lg border bg-card shadow-sm hover:shadow-md",
+      grid: "rounded-lg border bg-sf-surface shadow-sm hover:shadow-md",
     minimal: "rounded-none border-0 bg-transparent",
-    dark: "rounded-2xl border border-white/10 bg-white/5 backdrop-blur hover:border-white/25",
-    promo: "rounded-xl border-2 bg-white/90 shadow-sm",
-    compact: "rounded-lg border bg-white/90",
-    wide: "rounded-2xl border bg-white/90 shadow-sm",
+    dark: "rounded-lg border border-sf-line bg-sf-surface hover:shadow-md",
+    promo: "rounded-lg border-2 bg-sf-surface shadow-sm",
+    compact: "rounded-lg border bg-sf-surface",
+    wide: "rounded-lg border bg-sf-surface shadow-sm",
   };
   const border =
     variant === "promo"
@@ -133,7 +133,7 @@ export function ProductCard({
 
   return (
     <article
-      className={cn("group flex min-w-0 flex-col overflow-hidden transition-all", shell[variant])}
+      className={cn("sf-product group flex min-w-0 flex-col overflow-hidden transition-all", shell[variant])}
       style={border}
     >
       <button
@@ -146,19 +146,19 @@ export function ProductCard({
           path={p.image_url}
           alt={p.name}
           width={480}
-          className={cn("w-full transition-transform duration-300 group-hover:scale-[1.04]", aspect)}
+          className={cn("sf-product-cover w-full p-2 transition-transform duration-300 motion-safe:group-hover:scale-[1.02]", aspect)}
         />
         <Badges p={p} ctx={ctx} />
       </button>
       <div className={cn("flex flex-1 flex-col gap-1", variant === "compact" ? "p-2" : "p-3")}>
         <h3
-          className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug"
+          className="line-clamp-2 min-h-[2.5rem] break-words text-sm font-semibold leading-snug [overflow-wrap:anywhere]"
           style={{ fontFamily: "var(--sf-heading)" }}
         >
           {p.name}
         </h3>
         {variant !== "compact" && p.description && (
-          <p className="line-clamp-2 text-xs opacity-65">{p.description}</p>
+          <p className="line-clamp-2 break-words text-xs leading-relaxed opacity-65 [overflow-wrap:anywhere]">{p.description}</p>
         )}
         <Price p={p} ctx={ctx} className="mt-1 text-sm" />
         {ctx.theme.products.showStock && (
@@ -172,9 +172,9 @@ export function ProductCard({
           >
             <Plus className="size-4" aria-hidden /> Adicionar
           </SfButton>
-          {isSafeUrl(p.checkout_url) && (
+          {p.stock > 0 && isSafeUrl(p.checkout_url) && (
             <a
-              href={p.checkout_url!}
+              href={p.checkout_url ?? undefined}
               target="_blank"
               rel="noopener noreferrer nofollow"
               className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-semibold"
@@ -189,7 +189,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => ctx.openProduct(p)}
-            className="min-h-9 w-full rounded-lg text-xs font-semibold underline opacity-70 hover:opacity-100"
+            className="min-h-11 w-full rounded-md border border-sf-line text-xs font-semibold opacity-80 hover:opacity-100"
           >
             Ver descrição completa
           </button>
@@ -216,7 +216,7 @@ export function SearchField({
         onChange={(e) => ctx.setSearch(e.target.value)}
         placeholder={placeholder}
         aria-label="Procurar produto"
-        className="h-11 w-full rounded-lg border bg-white/90 pl-9 pr-3 text-sm text-neutral-900 outline-none focus:ring-2"
+        className="h-11 w-full rounded-lg border bg-sf-surface pl-9 pr-3 text-sm text-sf-text outline-none focus:ring-2"
         style={{
           borderColor: "color-mix(in oklab, var(--sf-text) 16%, transparent)",
         }}
@@ -231,7 +231,7 @@ export function SortSelect({ ctx, className }: { ctx: StorefrontCtx; className?:
       aria-label="Ordenar produtos"
       value={ctx.sort}
       onChange={(e) => ctx.setSort(e.target.value as typeof ctx.sort)}
-      className={cn("h-11 shrink-0 rounded-lg border bg-white/90 px-2 text-sm text-neutral-900", className)}
+      className={cn("h-11 shrink-0 rounded-lg border bg-sf-surface px-2 text-sm text-sf-text", className)}
       style={{ borderColor: "color-mix(in oklab, var(--sf-text) 16%, transparent)" }}
     >
       <option value="recentes">Mais recentes</option>
@@ -247,7 +247,7 @@ export function CategoryChips({ ctx, className }: { ctx: StorefrontCtx; classNam
   const chip = (active: boolean) =>
     cn(
       "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
-      active ? "text-white" : "opacity-80 hover:opacity-100",
+      active ? "text-primary-foreground" : "opacity-80 hover:opacity-100",
     );
   return (
     <div
@@ -376,7 +376,7 @@ export function WhatsAppFab({ ctx }: { ctx: StorefrontCtx }) {
       target="_blank"
       rel="noreferrer"
       aria-label="Falar pelo WhatsApp"
-      className="fixed bottom-20 right-4 z-40 inline-flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg transition-transform hover:scale-105 sm:bottom-6"
+      className="fixed bottom-20 right-4 z-40 inline-flex size-14 items-center justify-center rounded-full bg-whatsapp text-primary-foreground shadow-lg transition-transform hover:scale-105 sm:bottom-6"
     >
       <MessageCircle className="size-7" aria-hidden />
     </a>
@@ -386,7 +386,7 @@ export function WhatsAppFab({ ctx }: { ctx: StorefrontCtx }) {
 export function MobileCartBar({ ctx }: { ctx: StorefrontCtx }) {
   if (ctx.itemCount <= 0) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 p-3 backdrop-blur sm:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-sf-surface/95 p-3 backdrop-blur sm:hidden">
       <SfButton className="min-h-12 w-full" onClick={ctx.openCart}>
         <ShoppingBag className="size-5" aria-hidden /> Ver pedido ({ctx.itemCount}) · {formatKz(ctx.total)}
       </SfButton>
@@ -473,7 +473,7 @@ export function StoreLocationSection({ ctx, id = "localizacao" }: { ctx: Storefr
                   <p className="text-sm font-semibold">Horário</p>
                   {estado && (
                     <span
-                      className="rounded-full px-2 py-0.5 text-[11px] font-bold text-white"
+                      className="rounded-full px-2 py-0.5 text-[11px] font-bold text-primary-foreground"
                       style={{ backgroundColor: estado.open ? "#128c7e" : "#9ca3af" }}
                     >
                       {estado.open ? "Aberto agora" : "Fechado"} · {estado.label}
@@ -504,7 +504,7 @@ export function StoreLocationSection({ ctx, id = "localizacao" }: { ctx: Storefr
                 href={direccoes}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-white"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-primary-foreground"
                 style={{ backgroundColor: "var(--sf-button)" }}
               >
                 <Navigation className="size-4" aria-hidden /> Ver rota no mapa

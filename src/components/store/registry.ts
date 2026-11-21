@@ -28,13 +28,13 @@ export const TEMPLATES: TemplateMeta[] = [
     name: "Mercado Brasil",
     description: "Marketplace completo com pesquisa, categorias, banner e secções de destaques.",
     ideal: "Lojas gerais com muitos produtos",
-    accent: "#c0392b",
-    defaults: { colors: { primary: "#c0392b", secondary: "#f4c542", button: "#c0392b", price: "#c0392b", background: "#fdfaf5", text: "#1f1a17" }, products: { perRow: 4 } },
+    accent: "#087f5b",
+    defaults: { colors: { primary: "#087f5b", secondary: "#f4c542", button: "#087f5b", price: "#087f5b", background: "#f7faf9", text: "#1f1a17" }, products: { perRow: 4 } },
     Component: AngolaMarket,
   },
   {
     id: "minimal-store",
-    name: "Minimal Store",
+    name: "Essencial",
     description: "Muito espaço em branco, imagens grandes e tipografia sóbria.",
     ideal: "Moda, decoração e produtos premium",
     accent: "#111827",
@@ -43,7 +43,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "fashion",
-    name: "Fashion",
+    name: "Moda Editorial",
     description: "Hero de impacto, colecções, badges de novidade e galeria visual.",
     ideal: "Roupas, calçado e acessórios",
     accent: "#8b2d5c",
@@ -52,7 +52,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "dark-premium",
-    name: "Dark Premium",
+    name: "Signature",
     description: "Tema escuro cinematográfico com cartões de luxo e contraste forte.",
     ideal: "Perfumes, relógios, joias e eletrônica",
     accent: "#e8c37a",
@@ -70,7 +70,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "tech-store",
-    name: "Tech Store",
+    name: "Conecta Tech",
     description: "Pesquisa no topo, categorias técnicas e cartões com especificações.",
     ideal: "Celulares, computadores e gadgets",
     accent: "#1e5f9f",
@@ -79,7 +79,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "beauty",
-    name: "Beauty",
+    name: "Beleza Boutique",
     description: "Estética delicada, imagens grandes e colecções de beleza.",
     ideal: "Cosméticos, perfumes e maquilhagem",
     accent: "#c2437a",
@@ -88,7 +88,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "supermarket",
-    name: "Supermarket",
+    name: "Mercado de Bairro",
     description: "Grelha compacta, categorias visíveis e navegação rápida para muitos produtos.",
     ideal: "Mercearias, minimercados e mercados",
     accent: "#2e7d32",
@@ -97,7 +97,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "restaurant",
-    name: "Restaurant & Delivery",
+    name: "Cardápio & Delivery",
     description: "Cardápio com hero do restaurante, horário, entrega e pratos populares.",
     ideal: "Restaurantes, pizzarias e delivery",
     accent: "#b3541e",
@@ -106,7 +106,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "whatsapp-shop",
-    name: "WhatsApp Shop",
+    name: "Venda Direta",
     description: "Pedido direto pelo WhatsApp em cada produto, com botão flutuante permanente.",
     ideal: "Quem vende sobretudo por conversa",
     accent: "#128c7e",
@@ -118,5 +118,5 @@ export const TEMPLATES: TemplateMeta[] = [
 export const DEFAULT_TEMPLATE_ID = "angola-market";
 
 export function getTemplate(id: string | null | undefined): TemplateMeta {
-  return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0]!;
+  return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0] ?? { id: DEFAULT_TEMPLATE_ID, name: "Mercado Brasil", description: "", ideal: "", accent: "", defaults: {}, Component: AngolaMarket };
 }

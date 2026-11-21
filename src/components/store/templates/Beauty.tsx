@@ -13,12 +13,14 @@ import {
   WhatsAppFab,
 } from "../parts";
 import type { StorefrontCtx } from "../types";
+import { isSafeUrl } from "../parts";
 
 export default function Beauty({ ctx }: { ctx: StorefrontCtx }) {
   const { store, theme } = ctx;
+  const bannerLink = isSafeUrl(theme.banner.ctaLink) ? theme.banner.ctaLink : ctx.whatsappLink;
   return (
     <div className="pb-24 sm:pb-0">
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-30 bg-sf-surface/90 backdrop-blur">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
             <StoreLogo ctx={ctx} size={34} />
@@ -34,7 +36,7 @@ export default function Beauty({ ctx }: { ctx: StorefrontCtx }) {
       </header>
 
       <section
-        className="mx-4 mt-3 overflow-hidden rounded-3xl px-6 py-12 text-center sm:mx-auto sm:max-w-6xl sm:py-20"
+        className="mx-4 mt-3 overflow-hidden rounded-lg px-6 py-12 text-center sm:mx-auto sm:max-w-6xl sm:py-20"
         style={{
           backgroundColor: "var(--sf-secondary)",
           backgroundImage: theme.banner.imageUrl
@@ -51,21 +53,21 @@ export default function Beauty({ ctx }: { ctx: StorefrontCtx }) {
         <p className="mx-auto mt-3 max-w-md text-sm opacity-75">
           {theme.banner.subtitle || store.description || "Perfumes, cosméticos e cuidados escolhidos com carinho."}
         </p>
-        <a href={theme.banner.ctaLink || ctx.whatsappLink} target="_blank" rel="noreferrer" className="mt-6 inline-block">
+        <a href={bannerLink} target="_blank" rel="noreferrer" className="mt-6 inline-block">
           <SfButton className="min-h-12 px-7">{theme.banner.ctaText || "Falar com a loja"}</SfButton>
         </a>
       </section>
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="mx-auto max-w-xl">
-          <SearchField ctx={ctx} placeholder="Procurar perfume, creme…" />
+          <SearchField ctx={ctx} placeholder="Buscar perfume, creme…" />
         </div>
         <div className="mt-4 flex justify-center">
           <CategoryChips ctx={ctx} className="justify-center" />
         </div>
 
         {ctx.bestSellers.length > 0 && !ctx.search && (
-          <Section title="Favoritos da casa" subtitle="Os mais pedidos">
+          <Section title="Favoritos da casa" subtitle="Produtos para conhecer">
             <ProductGrid ctx={ctx} items={ctx.bestSellers.slice(0, 3)} perRow={3} aspect="aspect-[4/5]" />
           </Section>
         )}

@@ -36,7 +36,7 @@ export default function MinimalStore({ ctx }: { ctx: StorefrontCtx }) {
           {theme.banner.title || theme.slogan || store.slogan || "Peças escolhidas com cuidado"}
         </h2>
         <p className="mx-auto mt-4 max-w-md text-sm opacity-60">
-          {theme.banner.subtitle || store.description || "Uma selecção pequena, feita para durar."}
+          {theme.banner.subtitle || store.description || "Uma seleção pequena, feita para durar."}
         </p>
       </section>
 
@@ -53,7 +53,7 @@ export default function MinimalStore({ ctx }: { ctx: StorefrontCtx }) {
 
       <main className="mx-auto max-w-5xl px-5 py-14">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <SearchField ctx={ctx} placeholder="Procurar…" />
+          <SearchField ctx={ctx} placeholder="Buscar…" />
           <SortSelect ctx={ctx} />
         </div>
         <div className="mt-4">

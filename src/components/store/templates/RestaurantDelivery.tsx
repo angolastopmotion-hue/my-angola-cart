@@ -23,7 +23,7 @@ export default function RestaurantDelivery({ ctx }: { ctx: StorefrontCtx }) {
   return (
     <div className="pb-24 sm:pb-0">
       <section
-        className="relative flex min-h-[15rem] items-end px-4 py-8 text-white sm:min-h-[22rem]"
+        className="relative flex min-h-[15rem] items-end px-4 py-8 text-sf-inverse sm:min-h-[22rem]"
         style={{
           backgroundColor: "var(--sf-primary)",
           backgroundImage: theme.banner.imageUrl
@@ -49,34 +49,34 @@ export default function RestaurantDelivery({ ctx }: { ctx: StorefrontCtx }) {
         </div>
       </section>
 
-      <div className="border-b bg-white" style={{ borderColor: "color-mix(in oklab, var(--sf-text) 12%, transparent)" }}>
+      <div className="border-b bg-sf-surface" style={{ borderColor: "color-mix(in oklab, var(--sf-text) 12%, transparent)" }}>
         <ul className="mx-auto flex max-w-5xl flex-wrap gap-x-5 gap-y-2 px-4 py-3 text-xs">
           <li className="inline-flex items-center gap-1.5">
-            <Clock className="size-4 shrink-0" style={{ color: "var(--sf-primary)" }} aria-hidden /> Aberto todos os dias · 10h–22h
+            <Clock className="size-4 shrink-0" style={{ color: "var(--sf-primary)" }} aria-hidden /> Consulte os horários da loja
           </li>
           <li className="inline-flex items-center gap-1.5">
             <MapPin className="size-4 shrink-0" style={{ color: "var(--sf-primary)" }} aria-hidden /> Entrega combinada pelo WhatsApp
           </li>
           <li className="inline-flex items-center gap-1.5">
-            <Bike className="size-4 shrink-0" style={{ color: "var(--sf-primary)" }} aria-hidden /> Entrega em 30–60 min
+            <Bike className="size-4 shrink-0" style={{ color: "var(--sf-primary)" }} aria-hidden /> Prazo de entrega a combinar
           </li>
         </ul>
       </div>
 
       <main className="mx-auto max-w-5xl px-4 py-6">
-        <SearchField ctx={ctx} placeholder="Procurar prato…" />
+        <SearchField ctx={ctx} placeholder="Buscar prato…" />
         <div className="mt-4">
           <CategoryChips ctx={ctx} />
         </div>
 
         {populares.length > 0 && !ctx.search && (
-          <Section title="Pratos populares" subtitle="Os pedidos que mais saem">
+          <Section title="Destaques do cardápio" subtitle="Escolha seu próximo pedido">
             <div className="grid gap-3 sm:grid-cols-3">
               {populares.map((p) => (
                 <button
                   key={p.id}
                   onClick={() => ctx.openProduct(p)}
-                  className="overflow-hidden rounded-2xl border bg-white text-left"
+                  className="overflow-hidden rounded-lg border bg-sf-surface text-left"
                   style={{ borderColor: "color-mix(in oklab, var(--sf-text) 12%, transparent)" }}
                 >
                   <ProductImage path={p.image_url} alt={p.name} className="aspect-[16/10] w-full" />
@@ -95,17 +95,18 @@ export default function RestaurantDelivery({ ctx }: { ctx: StorefrontCtx }) {
             {ctx.visible.map((p) => (
               <li
                 key={p.id}
-                className="flex items-stretch gap-3 overflow-hidden rounded-2xl border bg-white"
+                className="flex items-stretch gap-3 overflow-hidden rounded-lg border bg-sf-surface"
                 style={{ borderColor: "color-mix(in oklab, var(--sf-text) 12%, transparent)" }}
               >
                 <button onClick={() => ctx.openProduct(p)} className="shrink-0" aria-label={`Ver ${p.name}`}>
-                  <ProductImage path={p.image_url} alt={p.name} className="size-24 sm:size-32" />
+                  <ProductImage path={p.image_url} alt={p.name} width={320} className="size-24 sm:size-32" />
                 </button>
                 <div className="flex min-w-0 flex-1 flex-col gap-1 py-2.5 pr-2.5">
                   <p className="text-sm font-bold leading-snug" style={{ fontFamily: "var(--sf-heading)" }}>
                     {p.name}
                   </p>
-                  {p.description && <p className="line-clamp-2 text-xs opacity-65">{p.description}</p>}
+                  {p.description && <p className="line-clamp-2 break-words text-xs opacity-65">{p.description}</p>}
+                  <button onClick={() => ctx.openProduct(p)} className="min-h-11 text-left text-xs font-semibold underline">Ver descrição completa</button>
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
                     <Price p={p} ctx={ctx} className="text-sm" />
                     <SfButton className="min-h-9 px-3 text-xs" disabled={p.stock <= 0} onClick={() => ctx.addToCart(p)}>
@@ -120,7 +121,7 @@ export default function RestaurantDelivery({ ctx }: { ctx: StorefrontCtx }) {
           <LoadMore ctx={ctx} />
         </Section>
 
-        <div className="mt-8 rounded-2xl p-5 text-center" style={{ backgroundColor: "var(--sf-secondary)" }}>
+        <div className="mt-8 rounded-lg p-5 text-center" style={{ backgroundColor: "var(--sf-secondary)" }}>
           <p className="text-sm font-bold">Pedidos grandes ou reservas?</p>
           <a href={ctx.whatsappLink} target="_blank" rel="noreferrer" className="mt-3 inline-block">
             <SfButton className="min-h-11">{theme.whatsapp.buttonText || "Pedir pelo WhatsApp"}</SfButton>
