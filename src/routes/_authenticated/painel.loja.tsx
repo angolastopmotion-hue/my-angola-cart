@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ProductImage } from "@/components/ProductImage";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useMyStore } from "@/lib/useMyStore";
 import { useAuth } from "@/lib/useAuth";
 import { isValidBrPhone, slugify } from "@/lib/vendazap";
@@ -160,7 +161,7 @@ function MinhaLoja() {
       longitude: features.location ? lng : store?.longitude ?? null,
       location_note: features.location ? form.location_note.trim() || null : store?.location_note ?? null,
       show_location: features.location ? form.show_location : store?.show_location ?? false,
-      opening_hours: features.location ? hours : store?.opening_hours ?? null,
+      opening_hours: (features.location ? hours : store?.opening_hours ?? null) as Json,
     };
     try {
       if (store) {

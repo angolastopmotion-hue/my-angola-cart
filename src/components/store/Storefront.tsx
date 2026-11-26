@@ -237,7 +237,7 @@ export function Storefront({
       <Template ctx={ctx} />
 
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-y-auto p-4 sm:p-6" aria-describedby="product-detail-description">
+        <DialogContent style={themeStyle(theme)} className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-y-auto p-4 sm:p-6" aria-describedby="product-detail-description">
           {detail && (
             <>
               <div className="grid min-w-0 gap-5 md:grid-cols-2 md:items-start">

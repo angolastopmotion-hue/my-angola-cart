@@ -67,7 +67,7 @@ export default function AngolaMarket({ ctx }: { ctx: StorefrontCtx }) {
           </a>
         </div>
 
-        <div className="mt-6 lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-6">
+        <div className={theme.categories.show && ctx.categories.length > 0 ? "mt-6 lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-6" : "mt-6"}>
           {theme.categories.show && ctx.categories.length > 0 && (
             <aside className="hidden lg:block">
               <div className="sticky top-40 rounded-lg border p-3" style={{ borderColor: "color-mix(in oklab, var(--sf-text) 12%, transparent)" }}>
