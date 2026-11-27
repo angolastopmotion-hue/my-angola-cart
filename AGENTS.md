@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Plan entitlements are enforced by database triggers and the public storefront RPC; client checks only provide warnings and disabled controls, because browser checks can be bypassed.
+- Creator access codes are verified only on the server, while admin access still requires authenticated creator role checks.
