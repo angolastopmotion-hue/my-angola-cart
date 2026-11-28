@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyStore } from "@/lib/useMyStore";
-import { useDisabledTemplates } from "@/lib/useAdmin";
 import { templateAllowed, useMyPlan } from "@/lib/plans";
 import { UpgradeNotice } from "@/components/UpgradeNotice";
 import { Crown } from "lucide-react";
@@ -34,8 +33,21 @@ function TemplatesPage() {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [device, setDevice] = useState<DeviceKey>("desktop");
   const [applying, setApplying] = useState<string | null>(null);
-  const { data: desativados = [] } = useDisabledTemplates();
-  const disponiveis = TEMPLATES.filter((t) => !desativados.includes(t.id) || t.id === store?.template);
+  const { data: modelosAtivos } = useQuery({
+    queryKey: ["templates-ativos"],
+    staleTime: 1000 * 60 * 5,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("platform_templates")
+        .select("template_id")
+        .eq("is_active", true);
+      if (error) throw error;
+      return (data ?? []).map((row) => row.template_id);
+    },
+  });
+  const disponiveis = TEMPLATES.filter(
+    (t) => modelosAtivos?.includes(t.id) !== false || t.id === store?.template,
+  );
 
   const { data: produtos } = useQuery({
     queryKey: ["produtos-preview", store?.id],
