@@ -1,74 +1,80 @@
-# VendaZap Angola Hub
+# VendaZap Brasil
 
-VendaZap Angola — minha escolha
+Plataforma para organizar vendas pelo WhatsApp: catálogo, estoque, pedidos e clientes em um só lugar. Cada vendedor pode compartilhar uma loja pública com o endereço `/loja/nome-da-loja`, e o cliente envia o pedido diretamente para o WhatsApp da loja.
 
-O problema
+**Aplicativo publicado:** [vendazap-br.lovable.app](https://vendazap-br.lovable.app)
 
-Muitos negócios angolanos já vendem pelo WhatsApp, mas o processo é desorganizado: catálogo, pedidos, clientes, pagamentos e entregas ficam espalhados pelas conversas.
+## O que a plataforma oferece
 
-Fontes locais recentes descrevem o WhatsApp como um canal central de vendas para empresas angolanas e destacam justamente problemas de catálogo, preços, pedidos e acompanhamento. �
+- Cadastro de produtos com fotos, preços em reais, estoque, promoções e descrição completa.
+- Loja pública com modelos visuais personalizáveis e link próprio para compartilhar.
+- Pedidos, clientes e histórico organizados no painel do vendedor.
+- Envio de pedidos pelo WhatsApp, além de links externos de produto e checkout.
+- Recursos de loja física, como localização e horário, conforme o plano.
+- Recursos e limites aplicados conforme o plano contratado.
 
-Conex AO +1
+## Pagamento dos planos
 
-O software
+[Acessar a página de pagamento dos planos na Hotmart](https://pay.hotmart.com/Q108701741P)
 
-O empresário cria uma conta e recebe:
+O link abre a página de pagamento fornecida. A confirmação automática do pagamento e a ativação do plano devem ser validadas no fluxo da Hotmart antes de serem anunciadas como automáticas.
 
-Minha Loja → produtos
+## Desenvolvimento local
 
-→ preços em Kz
+O projeto usa TanStack Start, React, Vite, Nitro e Bun. A versão atual do Nitro requer Node.js 22.22.0 ou superior para publicação.
 
-→ estoque
-
-→ fotos
-
-→ promoções
-
-Pedidos → novo
-
-→ confirmado
-
-→ pago
-
-→ enviado
-
-→ entregue
-
-Clientes → nome
-
-→ telefone
-
-→ histórico de compras
-
-Link da loja
-
-Exemplo:
-
-vendazap.ao/minhaloja
-
-O cliente abre → escolhe produto → coloca quantidade → envia pedido → WhatsApp do vendedor recebe automaticamente.
-
-Funcional Real
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://my-angola-cart.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/535ec6d9-e0a3-494e-a293-5a6de6f6bd41).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+git clone <URL-DO-SEU-REPOSITORIO>
+cd <PASTA-DO-PROJETO>
+bun install --frozen-lockfile
+bun run dev
 ```
+
+Para conferir a compilação de produção localmente:
+
+```bash
+bun run build
+bun run preview
+```
+
+## GitHub
+
+1. Conecte o projeto a um repositório pela área **Project settings → Git** do Lovable.
+2. Clone o endereço do repositório conectado, usando o comando acima.
+3. Envie alterações para a branch sincronizada; alterações nessa branch também aparecem no Lovable.
+
+Use a URL real do seu repositório no lugar de `<URL-DO-SEU-REPOSITORIO>`. Nunca envie arquivos `.env`, chaves privadas ou senhas para o GitHub.
+
+## Publicação em Vercel, Netlify ou outro host
+
+Este é um aplicativo com páginas renderizadas no servidor e funções de servidor; não publique como um site estático simples. O projeto usa Nitro e, por padrão, a configuração atual parte do destino Cloudflare. Para Vercel ou Netlify, selecione o destino Nitro correspondente nas variáveis de compilação do host:
+
+| Hospedagem | Variável de compilação | Comando de compilação |
+| --- | --- | --- |
+| Vercel | `NITRO_PRESET=vercel` | `bun run build` |
+| Netlify | `NITRO_PRESET=netlify` | `bun run build` |
+
+No Netlify, mantenha a publicação integrada ao Nitro e use `dist` como diretório de arquivos públicos quando a configuração solicitar um diretório. No Vercel, mantenha a integração de servidor do Nitro, sem forçar uma exportação estática.
+
+Documentação dos destinos: [TanStack Start na Vercel](https://vercel.com/docs/frameworks/full-stack/tanstack-start) · [Nitro no Netlify](https://nitro.build/deploy/providers/netlify).
+
+### Configurações e dados
+
+- Configure no host as mesmas variáveis públicas de conexão que o projeto já utiliza: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `VITE_SUPABASE_PROJECT_ID`.
+- Configure as variáveis privadas exigidas pelo servidor somente no cofre de segredos do host. Não as coloque neste README, no código ou em arquivos enviados ao GitHub.
+- A publicação do código não transfere o banco de dados, as contas, as imagens ou as configurações do Lovable Cloud. Este projeto continua dependendo do backend já conectado; mudar de hospedagem não migra esses dados.
+- Para autenticação em um domínio próprio, adicione o novo domínio à lista de endereços autorizados de retorno do serviço de autenticação.
+
+## Domínio próprio e links das lojas
+
+Conecte o domínio nas configurações de domínio da hospedagem e aplique os registros DNS indicados por ela. Depois que o HTTPS estiver ativo, abra o painel do vendedor e copie novamente o link da loja.
+
+O link compartilhado usa automaticamente o domínio atual e o formato `/loja/<slug>` — por exemplo, `https://seu-dominio.com/loja/minha-loja`. A hospedagem deve encaminhar essa rota ao aplicativo TanStack Start/Nitro para que o link também funcione quando aberto diretamente ou atualizado. Links antigos enviados com o domínio anterior continuam apontando para ele.
+
+## Tecnologias
+
+- React 19 e TanStack Start/Router
+- Vite e Nitro
+- TypeScript e Tailwind CSS
+- Lovable Cloud para autenticação, dados e arquivos
+- Bun para instalação de dependências

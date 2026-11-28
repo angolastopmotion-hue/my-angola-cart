@@ -4,3 +4,4 @@
 - [x] Separate secure creator login and remove administration from seller navigation.
 - [x] Improve Brazilian presentation page and image.
 - [x] Verify public and authenticated flows; report payment setup as deferred.
+- [x] Replace the outdated README with Brazilian, GitHub, hosting, custom-domain, store-sharing, and Hotmart-link guidance.
