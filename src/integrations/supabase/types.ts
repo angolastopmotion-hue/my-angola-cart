@@ -24,6 +24,7 @@ export type Database = {
           store_id: string
           total_spent_kz: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -61,6 +62,7 @@ export type Database = {
           quantity: number
           unit_price_kz: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           order_id: string
@@ -108,6 +110,7 @@ export type Database = {
           total_kz: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -158,6 +161,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_kz?: number
           created_at?: string
@@ -205,7 +209,7 @@ export type Database = {
         Row: {
           code: string
           created_at: string
-          features: Json
+          features: NonNullable<Json>
           id: string
           is_active: boolean
           max_orders: number | null
@@ -217,10 +221,11 @@ export type Database = {
           trial_days: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
-          features?: Json
+          features?: NonNullable<Json>
           id?: string
           is_active?: boolean
           max_orders?: number | null
@@ -235,7 +240,7 @@ export type Database = {
         Update: {
           code?: string
           created_at?: string
-          features?: Json
+          features?: NonNullable<Json>
           id?: string
           is_active?: boolean
           max_orders?: number | null
@@ -253,17 +258,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -273,6 +279,7 @@ export type Database = {
           template_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           is_active?: boolean
           template_id: string
@@ -304,6 +311,7 @@ export type Database = {
           updated_at: string
           youtube_url: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           checkout_url?: string | null
@@ -360,6 +368,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -396,17 +405,18 @@ export type Database = {
           longitude: number | null
           map_url: string | null
           name: string
-          opening_hours: Json
+          opening_hours: NonNullable<Json>
           owner_id: string
           province: string | null
           show_location: boolean
           slogan: string | null
           slug: string
           template: string
-          theme: Json
+          theme: NonNullable<Json>
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -422,14 +432,14 @@ export type Database = {
           longitude?: number | null
           map_url?: string | null
           name: string
-          opening_hours?: Json
+          opening_hours?: NonNullable<Json>
           owner_id: string
           province?: string | null
           show_location?: boolean
           slogan?: string | null
           slug: string
           template?: string
-          theme?: Json
+          theme?: NonNullable<Json>
           updated_at?: string
           whatsapp: string
         }
@@ -448,14 +458,14 @@ export type Database = {
           longitude?: number | null
           map_url?: string | null
           name?: string
-          opening_hours?: Json
+          opening_hours?: NonNullable<Json>
           owner_id?: string
           province?: string | null
           show_location?: boolean
           slogan?: string | null
           slug?: string
           template?: string
-          theme?: Json
+          theme?: NonNullable<Json>
           updated_at?: string
           whatsapp?: string
         }
@@ -472,6 +482,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_period_end?: string | null
@@ -509,6 +520,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -528,6 +540,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_store_accept_orders: { Args: { _store_id: string }; Returns: boolean }
+      create_public_order: {
+        Args: {
+          _address: string
+          _customer_name: string
+          _customer_phone: string
+          _items: Json
+          _notes: string
+          _slug: string
+        }
+        Returns: Json
+      }
       effective_plan: { Args: { _user_id: string }; Returns: string }
       has_role: {
         Args: {
@@ -536,7 +560,8 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_active_user: { Args: { _user_id: string }; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       public_storefront: { Args: { _slug: string }; Returns: Json }
     }
     Enums: {
