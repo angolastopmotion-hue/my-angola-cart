@@ -140,30 +140,27 @@ export function Storefront({
       return;
     }
     setSending(true);
+    const whatsappWindow = window.open("about:blank", "_blank");
+    if (whatsappWindow) whatsappWindow.opener = null;
     try {
-      const { data: order, error: orderErr } = await supabase
-        .from("orders")
-        .insert({
-          store_id: store.id,
-          customer_name: buyer.name.trim(),
-          customer_phone: buyer.phone.trim(),
-          address: buyer.address.trim() || null,
-          notes: buyer.notes.trim() || null,
-        })
-        .select("id, order_number")
-        .single();
+      const { data, error: orderErr } = await supabase.rpc("create_public_order", {
+        _slug: store.slug,
+        _customer_name: buyer.name.trim(),
+        _customer_phone: buyer.phone.trim(),
+        _address: buyer.address.trim() || null,
+        _notes: buyer.notes.trim() || null,
+        _items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity })),
+      });
       if (orderErr) throw orderErr;
-
-      const { error: itemsErr } = await supabase.from("order_items").insert(
-        lines.map((l) => ({
-          order_id: order.id,
-          product_id: l.productId,
-          product_name: l.name,
-          unit_price_kz: l.unitPrice,
-          quantity: l.quantity,
-        })),
-      );
-      if (itemsErr) throw itemsErr;
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("O pedido não retornou confirmação.");
+      const order = data as unknown as { order_number: number; items: { name: string; unitPrice: number; quantity: number }[] };
+      if (!Array.isArray(order.items)) throw new Error("Os itens do pedido não foram confirmados.");
+      const officialLines: CartLine[] = order.items.map((item, index) => ({
+        productId: `confirmed-${index}`,
+        name: item.name,
+        unitPrice: Number(item.unitPrice),
+        quantity: item.quantity,
+      }));
 
       const msg = buildOrderMessage({
         storeName: store.name,
@@ -172,14 +169,17 @@ export function Storefront({
         customerPhone: buyer.phone,
         address: buyer.address,
         notes: buyer.notes,
-        lines,
+        lines: officialLines,
       });
-      window.open(waLink(whatsappNumber, msg), "_blank");
+      const destination = waLink(whatsappNumber, msg);
+      if (whatsappWindow) whatsappWindow.location.replace(destination);
+      else window.location.assign(destination);
       toast.success(`Pedido #${order.order_number} enviado para a loja!`);
       setCart({});
       setCartOpen(false);
       setBuyer({ name: "", phone: "", address: "", notes: "" });
     } catch (err) {
+      whatsappWindow?.close();
       toast.error(err instanceof Error ? err.message : "Falha ao enviar o pedido");
     } finally {
       setSending(false);
@@ -233,7 +233,7 @@ export function Storefront({
   const videoId = features.video || preview ? youtubeId(detail?.youtube_url ?? null) : null;
 
   return (
-    <div style={themeStyle(theme)} className="sf-store min-h-screen" data-template={templateId}>
+    <div id="inicio" style={themeStyle(theme)} className="sf-store min-h-screen pb-32 sm:pb-0" data-template={templateId}>
       <Template ctx={ctx} />
 
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>

@@ -111,7 +111,7 @@ function Landing() {
                 <Button asChild variant="gold" size="xl"><Link to="/planos">Conhecer os planos</Link></Button>
               </div>
               <ul className="mt-6 grid gap-2 text-sm text-hero-muted">
-                {["Catálogo com fotos, preços e estoque", "Pedidos direto no seu WhatsApp", "7 dias para testar os recursos premium"].map((item) => <li key={item} className="flex items-center gap-2"><Check className="size-4 shrink-0" />{item}</li>)}
+                {["Catálogo com fotos, preços e estoque", "Pedidos direto no seu WhatsApp", "Plano grátis com 2 produtos e 2 modelos"].map((item) => <li key={item} className="flex items-center gap-2"><Check className="size-4 shrink-0" />{item}</li>)}
               </ul>
             </div>
           </div>
@@ -145,7 +145,7 @@ function Landing() {
           <p className="text-xs font-bold uppercase text-primary">Feito para o comércio brasileiro</p>
           <h2 className="mt-3 max-w-2xl text-3xl font-bold">Da loja de bairro à sua próxima fase.</h2>
           <p className="mt-4 max-w-2xl text-muted-foreground">Moda, beleza, tecnologia, mercados e delivery: escolha entre dez visuais de loja, mantenha sua marca e ofereça produtos com apresentação profissional. Recursos disponíveis conforme o plano.</p>
-          <div className="mt-7 flex flex-wrap gap-3"><Button asChild variant="whatsapp" size="lg"><Link to="/auth" search={{ modo: "criar" }}>Começar meu teste <ArrowRight /></Link></Button><Button asChild variant="outline" size="lg"><Link to="/planos">A partir de R$ 10,90 por semana</Link></Button></div>
+          <div className="mt-7 flex flex-wrap gap-3"><Button asChild variant="whatsapp" size="lg"><Link to="/auth" search={{ modo: "criar" }}>Criar minha loja <ArrowRight /></Link></Button><Button asChild variant="outline" size="lg"><Link to="/planos">A partir de R$ 10,90 por semana</Link></Button></div>
         </section>
       </main>
 

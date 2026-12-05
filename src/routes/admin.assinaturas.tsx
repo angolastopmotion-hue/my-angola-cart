@@ -9,7 +9,7 @@ export const Route = createFileRoute("/admin/assinaturas")({
   component: AdminAssinaturas,
 });
 
-const ESTADOS = ["gratis", "trial", "ativa", "expirada", "cancelada"] as const;
+const ESTADOS = ["gratis", "ativa", "expirada", "cancelada"] as const;
 
 function AdminAssinaturas() {
   const qc = useQueryClient();
@@ -18,9 +18,9 @@ function AdminAssinaturas() {
     queryKey: ["admin-assinaturas"],
     queryFn: async () => {
       const [s, p, pl] = await Promise.all([
-        supabase.from("subscriptions").select("id, user_id, plan_code, status, trial_ends_at, current_period_end, created_at").order("created_at", { ascending: false }),
+        supabase.from("subscriptions").select("id, user_id, plan_code, status, current_period_end, created_at").order("created_at", { ascending: false }),
         supabase.from("profiles").select("id, email, full_name"),
-        supabase.from("plans").select("code, name").order("sort_order"),
+        supabase.from("plans").select("code, name").eq("is_active", true).order("sort_order"),
       ]);
       if (s.error) throw s.error;
       return { subs: s.data ?? [], users: p.data ?? [], plans: pl.data ?? [] };
@@ -38,11 +38,6 @@ function AdminAssinaturas() {
       else d.setMonth(d.getMonth() + 1);
       extra["current_period_end"] = d.toISOString();
     }
-    if (patch.status === "trial") {
-      const d = new Date();
-      d.setDate(d.getDate() + 7);
-      extra["trial_ends_at"] = d.toISOString();
-    }
     const { error } = await supabase.from("subscriptions").update({ ...patch, ...extra }).eq("id", id);
     if (error) { toast.error(error.message); return; }
     toast.success("Assinatura atualizada.");
@@ -55,7 +50,7 @@ function AdminAssinaturas() {
 
   return (
     <div>
-      <PageTitle title="Assinaturas" subtitle="Grátis, Trial e Profissional">
+      <PageTitle title="Assinaturas" subtitle="Grátis, Semanal, Mensal e Anual">
         <div className="flex flex-wrap gap-1">
           {["todas", ...ESTADOS].map((e) => (
             <button
@@ -68,7 +63,7 @@ function AdminAssinaturas() {
           ))}
         </div>
       </PageTitle>
-      <Table head={["Conta", "Plano", "Estado", "Fim do teste", "Renovação", "Alterar"]} empty={!subs.length}>
+      <Table head={["Conta", "Plano", "Estado", "Fim da vigência", "Alterar"]} empty={!subs.length}>
         {subs.map((s) => (
           <tr key={s.id}>
             <td className="px-3 py-2.5">{user(s.user_id)?.full_name || user(s.user_id)?.email || s.user_id.slice(0, 8)}</td>
@@ -78,7 +73,6 @@ function AdminAssinaturas() {
               </select>
             </td>
             <td className="px-3 py-2.5"><StatusBadge status={s.status} /></td>
-            <td className="px-3 py-2.5">{fmtDate(s.trial_ends_at)}</td>
             <td className="px-3 py-2.5">{fmtDate(s.current_period_end)}</td>
             <td className="px-3 py-2.5">
               <select className="h-9 rounded-md border border-input bg-background px-2 text-sm" value={s.status} onChange={(e) => update(s.id, { status: e.target.value })} aria-label="Estado">

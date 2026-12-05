@@ -15,9 +15,11 @@ Plataforma para organizar vendas pelo WhatsApp: catálogo, estoque, pedidos e cl
 
 ## Pagamento dos planos
 
-[Acessar a página de pagamento dos planos na Hotmart](https://pay.hotmart.com/Q108701741P)
+[Plano Semanal — R$ 10,90](https://pay.hotmart.com/Q108701741P?off=p4z9fh00)  
+[Plano Mensal — R$ 50,90](https://pay.hotmart.com/Q108701741P?off=h9bqvh20)  
+[Plano Anual — R$ 400,00](https://pay.hotmart.com/Q108701741P?off=5nqt67e8)
 
-O link abre a página de pagamento fornecida. A confirmação automática do pagamento e a ativação do plano devem ser validadas no fluxo da Hotmart antes de serem anunciadas como automáticas.
+Cada link abre a oferta correspondente na Hotmart. A confirmação automática do pagamento e a ativação do plano ainda dependem da integração posterior com a Hotmart.
 
 ## Desenvolvimento local
 
@@ -52,9 +54,9 @@ Este é um aplicativo com páginas renderizadas no servidor e funções de servi
 | Hospedagem | Variável de compilação | Comando de compilação |
 | --- | --- | --- |
 | Vercel | `NITRO_PRESET=vercel` | `bun run build` |
-| Netlify | `NITRO_PRESET=netlify` | `bun run build` |
+| Netlify | Configurada em `netlify.toml` | `bun run build` |
 
-No Netlify, mantenha a publicação integrada ao Nitro e use `dist` como diretório de arquivos públicos quando a configuração solicitar um diretório. No Vercel, mantenha a integração de servidor do Nitro, sem forçar uma exportação estática.
+No Netlify, use `dist` como diretório de publicação — não `dist/client`. A configuração em `netlify.toml` seleciona o destino Nitro e preserva as funções de servidor; não configure o app como exportação estática. No Vercel, mantenha a integração de servidor do Nitro, sem forçar uma exportação estática.
 
 Documentação dos destinos: [TanStack Start na Vercel](https://vercel.com/docs/frameworks/full-stack/tanstack-start) · [Nitro no Netlify](https://nitro.build/deploy/providers/netlify).
 

@@ -57,12 +57,6 @@ function PainelLayout() {
           full_name: (u.user_metadata?.["full_name"] as string | undefined) ?? (u.user_metadata?.["name"] as string | undefined) ?? null,
         });
       }
-      const { data: sub } = await supabase.from("subscriptions").select("id").eq("user_id", u.id).maybeSingle();
-      if (!sub) {
-        const fim = new Date();
-        fim.setDate(fim.getDate() + 7);
-        await supabase.from("subscriptions").insert({ user_id: u.id, plan_code: "trial", status: "trial", trial_ends_at: fim.toISOString() });
-      }
       return { status: existente?.status ?? "ativo" };
     },
   });

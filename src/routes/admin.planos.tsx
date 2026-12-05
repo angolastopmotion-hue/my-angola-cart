@@ -31,7 +31,7 @@ function AdminPlanos() {
   const { data } = useQuery({
     queryKey: ["admin-planos"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("plans").select("*").order("sort_order");
+      const { data, error } = await supabase.from("plans").select("*").in("code", ["gratis", "semanal", "mensal", "anual"]).order("sort_order");
       if (error) throw error;
       return data as Plan[];
     },
@@ -48,14 +48,13 @@ function AdminPlanos() {
 
 function PlanCard({ plan }: { plan: Plan }) {
   const qc = useQueryClient();
-  const [f, setF] = useState({ name: "", price_kz: "", period: "", trial_days: "", max_products: "", max_orders: "", features: "", is_active: true });
+  const [f, setF] = useState({ name: "", price_kz: "", period: "", max_products: "", max_orders: "", features: "", is_active: true });
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     setF({
       name: plan.name,
       price_kz: String(plan.price_kz),
       period: plan.period,
-      trial_days: String(plan.trial_days),
       max_products: plan.max_products == null ? "" : String(plan.max_products),
       max_orders: plan.max_orders == null ? "" : String(plan.max_orders),
       features: Array.isArray(plan.features) ? (plan.features as string[]).join("\n") : "",
@@ -71,7 +70,6 @@ function PlanCard({ plan }: { plan: Plan }) {
       name: f.name.trim(),
       price_kz: Number(f.price_kz) || 0,
       period: f.period.trim() || "mensal",
-      trial_days: Number(f.trial_days) || 0,
       max_products: num(f.max_products),
       max_orders: num(f.max_orders),
       features: f.features.split("\n").map((x) => x.trim()).filter(Boolean),
@@ -95,7 +93,6 @@ function PlanCard({ plan }: { plan: Plan }) {
         <div className="grid gap-1.5"><Label>Período</Label><Input value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })} /></div>
         <div className="grid gap-1.5"><Label>Máx. produtos</Label><Input inputMode="numeric" placeholder="Ilimitado" value={f.max_products} onChange={(e) => setF({ ...f, max_products: e.target.value })} /></div>
         <div className="grid gap-1.5"><Label>Máx. pedidos/mês</Label><Input inputMode="numeric" placeholder="Ilimitado" value={f.max_orders} onChange={(e) => setF({ ...f, max_orders: e.target.value })} /></div>
-        <div className="grid gap-1.5"><Label>Dias de teste</Label><Input inputMode="numeric" value={f.trial_days} onChange={(e) => setF({ ...f, trial_days: e.target.value })} /></div>
       </div>
       <div className="grid gap-1.5"><Label>Recursos (um por linha)</Label><Textarea rows={4} value={f.features} onChange={(e) => setF({ ...f, features: e.target.value })} /></div>
       <Button type="submit" variant="hero" disabled={busy}>{busy ? "salvando…" : "Salvar plano"}</Button>
