@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-const DAY = 60 * 60 * 24;
+const SIGNED_URL_SECONDS = 60 * 10;
 
 async function resolveUrl(path: string, width?: number): Promise<string | null> {
   if (/^https?:\/\//i.test(path)) return path;
@@ -12,7 +12,7 @@ async function resolveUrl(path: string, width?: number): Promise<string | null> 
     .from("produtos")
     .createSignedUrl(
       path,
-      DAY,
+      SIGNED_URL_SECONDS,
       width ? { transform: { width, resize: "contain", quality: 82 } } : undefined,
     );
   return data?.signedUrl ?? null;
@@ -43,7 +43,7 @@ export function ProductImage({
     queryKey: ["produto-img", path, width ?? "full"],
     queryFn: () => resolveUrl(path as string, width),
     enabled: !!path,
-    staleTime: 1000 * 60 * 30,
+    staleTime: 1000 * 60 * 8,
   });
 
   if (!path || !url || failedUrl === url) {
@@ -67,7 +67,7 @@ export function ProductImage({
       decoding="async"
       fetchPriority={priority ? "high" : "auto"}
       style={style}
-      className={cn("bg-muted object-contain", className)}
+      className={cn("bg-muted object-cover", className)}
       onError={() => setFailedUrl(url)}
     />
   );

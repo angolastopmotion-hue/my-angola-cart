@@ -22,18 +22,17 @@ function AdminDashboard() {
       const inicioMes = new Date();
       inicioMes.setDate(1);
       inicioMes.setHours(0, 0, 0, 0);
-      const [usuarios, lojas, lojasAtivas, pro, trial, expirados, cancelados, pagos] = await Promise.all([
+      const [usuarios, lojas, lojasAtivas, assinantes, expirados, cancelados, pagos] = await Promise.all([
         count("profiles"),
         count("stores"),
         count("stores", (q) => q.eq("is_active", true)),
         count("subscriptions", (q) => q.eq("status", "ativa")),
-        count("subscriptions", (q) => q.eq("status", "trial")),
         count("subscriptions", (q) => q.eq("status", "expirada")),
         count("subscriptions", (q) => q.eq("status", "cancelada")),
         supabase.from("payments").select("amount_kz").eq("status", "pago").gte("paid_at", inicioMes.toISOString()),
       ]);
       const receita = (pagos.data ?? []).reduce((s, p) => s + Number(p.amount_kz), 0);
-      return { usuarios, lojas, lojasAtivas, pro, trial, expirados, cancelados, receita };
+      return { usuarios, lojas, lojasAtivas, assinantes, expirados, cancelados, receita };
     },
   });
 
@@ -45,8 +44,7 @@ function AdminDashboard() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Usuários" value={v(data?.usuarios)} />
         <Stat label="Lojas ativas" value={v(data?.lojasAtivas)} hint={`${v(data?.lojas)} criadas`} />
-        <Stat label="Assinantes Pro" value={v(data?.pro)} />
-        <Stat label="Testes ativos" value={v(data?.trial)} />
+        <Stat label="Assinantes ativos" value={v(data?.assinantes)} />
         <Stat label="Expirados" value={v(data?.expirados)} />
         <Stat label="Cancelados" value={v(data?.cancelados)} />
         <div className="col-span-2">

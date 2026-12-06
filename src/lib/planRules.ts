@@ -1,4 +1,4 @@
-export type PlanCode = "gratis" | "trial" | "semanal" | "mensal" | "anual";
+export type PlanCode = "gratis" | "semanal" | "mensal" | "anual";
 
 export type PlanFeatures = {
   maxProducts: number | null;
@@ -15,16 +15,27 @@ export type PlanFeatures = {
 export const FREE_TEMPLATES = ["angola-market", "whatsapp-shop"];
 
 export const PLAN_FEATURES: Record<PlanCode, PlanFeatures> = {
-  gratis: { maxProducts: 10, templates: FREE_TEMPLATES, customize: false, location: false, logo: false, video: false, checkout: false, removeBranding: false },
+  gratis: { maxProducts: 2, templates: FREE_TEMPLATES, customize: false, location: false, logo: false, video: false, checkout: false, removeBranding: false },
   semanal: { maxProducts: 100, templates: null, customize: true, location: true, logo: true, video: false, checkout: false, removeBranding: false },
   mensal: { maxProducts: null, templates: null, customize: true, location: true, logo: true, video: true, checkout: true, removeBranding: true },
   anual: { maxProducts: null, templates: null, customize: true, location: true, logo: true, video: true, checkout: true, removeBranding: true },
-  trial: { maxProducts: null, templates: null, customize: true, location: true, logo: true, video: true, checkout: true, removeBranding: true },
 };
+
+export const HOTMART_CHECKOUTS = {
+  semanal: "https://pay.hotmart.com/Q108701741P?off=p4z9fh00",
+  mensal: "https://pay.hotmart.com/Q108701741P?off=h9bqvh20",
+  anual: "https://pay.hotmart.com/Q108701741P?off=5nqt67e8",
+} as const;
+
+export function planCheckoutLink(code: string): string | null {
+  if (code === "semanal") return HOTMART_CHECKOUTS.semanal;
+  if (code === "mensal") return HOTMART_CHECKOUTS.mensal;
+  if (code === "anual") return HOTMART_CHECKOUTS.anual;
+  return null;
+}
 
 export const PLAN_LABEL: Record<PlanCode, string> = {
   gratis: "Grátis",
-  trial: "Teste grátis",
   semanal: "Semanal",
   mensal: "Mensal",
   anual: "Anual",
@@ -44,7 +55,6 @@ export function effectivePlan(sub: Subscription | null | undefined, now = new Da
   if (sub.status === "ativa" && (!sub.current_period_end || new Date(sub.current_period_end) > now)) {
     return (["semanal", "mensal", "anual"].includes(sub.plan_code) ? sub.plan_code : "gratis") as PlanCode;
   }
-  if (sub.status === "trial" && sub.trial_ends_at && new Date(sub.trial_ends_at) > now) return "trial";
   return "gratis";
 }
 

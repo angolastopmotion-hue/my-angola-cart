@@ -229,3 +229,9 @@
 .sf-store[data-template="restaurant"] main > section ul > li { border-radius: 8px; }
 .sf-store[data-template="whatsapp-shop"] article { border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { .sf-store *, .sf-store *::before, .sf-store *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+#lovable-badge {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Clock, CreditCard, MapPin, MessageCircle, Navigation, Plus, Search, ShoppingBag } from "lucide-react";
+import { Clock, CreditCard, Grid2X2, Heart, Home, MapPin, MessageCircle, Navigation, Plus, Search, Shirt, ShoppingBag, Smartphone, Sparkles, Tag, Utensils } from "lucide-react";
 import { ProductImage } from "@/components/ProductImage";
 import { effectivePrice, formatKz } from "@/lib/vendazap";
 import {
@@ -170,7 +170,7 @@ export function ProductCard({
             disabled={p.stock <= 0}
             onClick={() => ctx.addToCart(p)}
           >
-            <Plus className="size-4" aria-hidden /> Adicionar
+            <ShoppingBag className="size-4" aria-hidden /> Comprar
           </SfButton>
           {p.stock > 0 && isSafeUrl(p.checkout_url) && (
             <a
@@ -244,45 +244,57 @@ export function SortSelect({ ctx, className }: { ctx: StorefrontCtx; className?:
 
 export function CategoryChips({ ctx, className }: { ctx: StorefrontCtx; className?: string }) {
   if (!ctx.theme.categories.show || ctx.categories.length === 0) return null;
-  const chip = (active: boolean) =>
-    cn(
-      "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
-      active ? "text-primary-foreground" : "opacity-80 hover:opacity-100",
-    );
+  const iconForCategory = (category: string) => {
+    const value = category.toLocaleLowerCase("pt-BR");
+    if (/roupa|moda|vest|camisa|calça|feminino|masculino/.test(value)) return Shirt;
+    if (/celular|comput|eletr|tech|fone/.test(value)) return Smartphone;
+    if (/comida|pizza|restaur|bebida|alimento|delivery/.test(value)) return Utensils;
+    if (/beleza|cosm|perfume|maqui/.test(value)) return Sparkles;
+    if (/acess|bolsa|calçado|sapato|tênis/.test(value)) return ShoppingBag;
+    return Tag;
+  };
   return (
     <div
+      id="loja-categorias"
       className={cn("-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}
       role="tablist"
       aria-label="Categorias"
     >
-      <button
+      <Button
         type="button"
+      variant="outline"
         role="tab"
         aria-selected={ctx.category === null}
         onClick={() => ctx.setCategory(null)}
-        className={chip(ctx.category === null)}
+      className={cn("flex h-[76px] min-w-[84px] shrink-0 flex-col gap-1 whitespace-normal rounded-lg px-2 py-2 text-xs", ctx.category === null && "text-primary-foreground")}
         style={{
           backgroundColor: ctx.category === null ? "var(--sf-primary)" : "transparent",
           borderColor: "color-mix(in oklab, var(--sf-text) 18%, transparent)",
         }}
       >
-        Tudo
-      </button>
+        <Grid2X2 className="size-6" aria-hidden />
+        <span className="line-clamp-2">Tudo</span>
+      </Button>
       {ctx.categories.map((c) => (
-        <button
+        <Button
           key={c}
           type="button"
+          variant="outline"
           role="tab"
           aria-selected={ctx.category === c}
           onClick={() => ctx.setCategory(c)}
-          className={chip(ctx.category === c)}
+          className={cn("flex h-[76px] min-w-[84px] shrink-0 flex-col gap-1 whitespace-normal rounded-lg px-2 py-2 text-xs", ctx.category === c && "text-primary-foreground")}
           style={{
             backgroundColor: ctx.category === c ? "var(--sf-primary)" : "transparent",
             borderColor: "color-mix(in oklab, var(--sf-text) 18%, transparent)",
           }}
         >
-          {c}
-        </button>
+          {(() => {
+            const Icon = iconForCategory(c);
+            return <Icon className="size-6" aria-hidden />;
+          })()}
+          <span className="line-clamp-2">{c}</span>
+        </Button>
       ))}
     </div>
   );
@@ -376,7 +388,7 @@ export function WhatsAppFab({ ctx }: { ctx: StorefrontCtx }) {
       target="_blank"
       rel="noreferrer"
       aria-label="Falar pelo WhatsApp"
-      className="fixed bottom-20 right-4 z-40 inline-flex size-14 items-center justify-center rounded-full bg-whatsapp text-primary-foreground shadow-lg transition-transform hover:scale-105 sm:bottom-6"
+      className="fixed bottom-6 right-4 z-40 hidden size-14 items-center justify-center rounded-full bg-whatsapp text-primary-foreground shadow-lg transition-transform hover:scale-105 sm:inline-flex"
     >
       <MessageCircle className="size-7" aria-hidden />
     </a>
@@ -384,12 +396,43 @@ export function WhatsAppFab({ ctx }: { ctx: StorefrontCtx }) {
 }
 
 export function MobileCartBar({ ctx }: { ctx: StorefrontCtx }) {
-  if (ctx.itemCount <= 0) return null;
+  const goToCategories = () => {
+    ctx.setCategory(null);
+    const target = document.getElementById("loja-categorias") ?? document.querySelector('[aria-label="Categorias"]');
+    if (target instanceof HTMLElement) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-sf-surface/95 p-3 backdrop-blur sm:hidden">
-      <SfButton className="min-h-12 w-full" onClick={ctx.openCart}>
-        <ShoppingBag className="size-5" aria-hidden /> Ver pedido ({ctx.itemCount}) · {formatKz(ctx.total)}
-      </SfButton>
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-sf-surface/95 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2 shadow-lg backdrop-blur sm:hidden">
+      <div className="mx-auto grid max-w-lg gap-1">
+        {ctx.itemCount > 0 ? (
+          <Button variant="whatsapp" className="h-11 w-full" onClick={ctx.openCart}>
+            <ShoppingBag className="size-5" aria-hidden /> Finalizar pedido ({ctx.itemCount}) · {formatKz(ctx.total)}
+          </Button>
+        ) : (
+          <Button asChild variant="whatsapp" className="h-11 w-full">
+            <a href={ctx.whatsappLink} target="_blank" rel="noopener noreferrer">
+              <MessageCircle className="size-5" aria-hidden /> Fazer pedido pelo WhatsApp
+            </a>
+          </Button>
+        )}
+        <nav className="grid grid-cols-4" aria-label="Navegação da loja">
+          <Button variant="ghost" className="h-12 flex-col gap-0.5 rounded-none px-1 text-[10px]" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+            <Home className="size-4" aria-hidden /> Início
+          </Button>
+          <Button variant="ghost" className="h-12 flex-col gap-0.5 rounded-none px-1 text-[10px]" onClick={goToCategories}>
+            <Grid2X2 className="size-4" aria-hidden /> Categorias
+          </Button>
+          <Button variant="ghost" className="h-12 flex-col gap-0.5 rounded-none px-1 text-[10px]" onClick={ctx.openCart}>
+            <ShoppingBag className="size-4" aria-hidden /> Pedidos
+          </Button>
+          <Button asChild variant="ghost" className="h-12 flex-col gap-0.5 rounded-none px-1 text-[10px]">
+            <a href={ctx.whatsappLink} target="_blank" rel="noopener noreferrer">
+              <Heart className="size-4" aria-hidden /> Contato
+            </a>
+          </Button>
+        </nav>
+      </div>
     </div>
   );
 }
