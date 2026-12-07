@@ -161,7 +161,7 @@ function MinhaLoja() {
       longitude: features.location ? lng : store?.longitude ?? null,
       location_note: features.location ? form.location_note.trim() || null : store?.location_note ?? null,
       show_location: features.location ? form.show_location : store?.show_location ?? false,
-      opening_hours: (features.location ? hours : store?.opening_hours ?? null) as Json,
+      opening_hours: (features.location ? hours : store?.opening_hours ?? []) as unknown as Exclude<Json, null>,
     };
     try {
       if (store) {

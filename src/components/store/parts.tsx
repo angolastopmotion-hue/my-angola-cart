@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Clock, CreditCard, Grid2X2, Heart, Home, MapPin, MessageCircle, Navigation, Plus, Search, Shirt, ShoppingBag, Smartphone, Sparkles, Tag, Utensils } from "lucide-react";
+import { Clock, CreditCard, Grid2X2, Heart, Home, MapPin, MessageCircle, Navigation, Search, Shirt, ShoppingBag, Smartphone, Sparkles, Tag, Utensils } from "lucide-react";
 import { ProductImage } from "@/components/ProductImage";
 import { effectivePrice, formatKz } from "@/lib/vendazap";
 import {

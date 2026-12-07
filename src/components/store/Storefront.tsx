@@ -147,8 +147,8 @@ export function Storefront({
         _slug: store.slug,
         _customer_name: buyer.name.trim(),
         _customer_phone: buyer.phone.trim(),
-        _address: buyer.address.trim() || null,
-        _notes: buyer.notes.trim() || null,
+        _address: buyer.address.trim(),
+        _notes: buyer.notes.trim(),
         _items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity })),
       });
       if (orderErr) throw orderErr;

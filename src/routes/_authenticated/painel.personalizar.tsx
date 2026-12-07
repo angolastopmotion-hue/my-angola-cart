@@ -146,7 +146,7 @@ function Personalizar() {
       return;
     }
     setBusy(modo);
-    const themeJson = JSON.parse(JSON.stringify(theme)) as Json;
+    const themeJson = JSON.parse(JSON.stringify(theme)) as Exclude<Json, null>;
     const payload =
       modo === "draft"
         ? { draft_theme: themeJson, draft_template: templateId }
