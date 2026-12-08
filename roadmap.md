@@ -1,11 +1,7 @@
-# Current work
-- [x] Enforce and test plan tools, expiry and product limits, including advance notices.
-- [x] Fix complete descriptions and improve product presentation across templates.
-- [x] Separate secure creator login and remove administration from seller navigation.
-- [x] Improve Brazilian presentation page and image.
-- [x] Verify public and authenticated flows; report payment setup as deferred.
-- [x] Replace the outdated README with Brazilian, GitHub, hosting, custom-domain, store-sharing, and Hotmart-link guidance.
-- [ ] Set the free tier to two products and two templates, remove the trial and PIX copy, and connect weekly, monthly, and annual buttons to their Hotmart offers.
-- [ ] Refresh storefront templates around the supplied Brazilian fashion-store reference while keeping each segment distinct and easy to shop.
-- [ ] Hide the complete Lovable badge container globally and correct the Netlify deployment output configuration.
-- [ ] Fix the unresolved security findings from the completed deep scan and verify order, cart, WhatsApp, and store flows.
+# Work roadmap
+
+- [x] Set Brazilian subscription plans, trial/PIX messaging, and Hotmart offer buttons.
+- [x] Align the storefront controls with the supplied mobile-shop reference and test mobile cart/details.
+- [ ] Restore safe access to published product images and verify public image loading.
+- [ ] Confirm the Netlify publish-directory configuration and summarize hosting limitations.
+- [ ] Recheck security findings, verify all changes, and commit.

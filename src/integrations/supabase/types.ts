@@ -562,6 +562,10 @@ export type Database = {
       }
       is_active_user: { Args: { _user_id: string }; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_current_user_active: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       public_storefront: { Args: { _slug: string }; Returns: Json }
     }
     Enums: {
